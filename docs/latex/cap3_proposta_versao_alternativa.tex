@@ -1,0 +1,144 @@
+% Capítulo 3 — Sistema proposto
+% Exemplos do dataset (Figura 3.2) gerados por scripts/make_fig_exemplos_dataset.py (fora do Git: licença).
+
+\chapter{Sistema automatizado para reconhecimento de placas de automóveis}
+\label{cap:proposta}
+\thispagestyle{empty}
+
+Este capítulo descreve o sistema proposto, a base de dados utilizada, os modelos de reconhecimento comparados, o treinamento da rede desenvolvida e a metodologia de avaliação.
+
+\section{Visão geral e escopo}
+\label{sec:visao-geral}
+
+Como visto na Seção~\ref{sec:alpr}, um sistema ALPR costuma ser dividido em duas etapas, a detecção, que localiza a placa na imagem do veículo, e o reconhecimento, que converte a região da placa na sequência de caracteres correspondente. Este trabalho se concentra no reconhecimento. O sistema recebe o recorte da placa e devolve a leitura dos sete caracteres, com o formato validado. Essa delimitação decorre dos dados disponíveis. A base utilizada, descrita na Seção~\ref{sec:base-dados}, traz apenas recortes de placas, e não imagens completas da cena. Sem imagens de cena anotadas, não é possível treinar nem avaliar adequadamente um detector de placas. Por isso, a detecção é tratada como limitação e como trabalho futuro.
+
+A Figura~\ref{fig:sistema} mostra os blocos do sistema proposto, descritos a seguir:
+
+\begin{enumerate}
+  \item pré-processamento do recorte, com conversão para tons de cinza e redimensionamento com preservação da proporção;
+  \item reconhecimento da sequência de caracteres por uma CRNN treinada com a função de custo CTC;
+  \item votação entre as leituras dos quadros de uma mesma sequência de captura (\textit{track}), com voto majoritário em cada posição;
+  \item validação do formato da leitura segundo os padrões Mercosul e antigo e registro do resultado em arquivo CSV (\textit{Comma-Separated Values}).
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_sistema.pdf}
+  \caption{Diagrama de blocos do sistema proposto. A votação entre quadros só é aplicada quando há vários quadros do mesmo veículo. Figura elaborada pelo autor.}
+  \label{fig:sistema}
+\end{figure}
+O sistema recebe uma imagem, um diretório de imagens ou um diretório com os quadros de um mesmo veículo. Para cada imagem, o recorte é pré-processado e lido pela CRNN. Quando há vários quadros do mesmo veículo, as leituras são combinadas, por votação, em uma leitura única. Por fim, cada leitura é classificada como Mercosul, antiga ou inválida segundo o formato, e o resultado é gravado em um arquivo CSV com a leitura, o \textit{layout}, a confiança e o tempo de processamento. São considerados os dois \textit{layouts} de placa presentes na frota brasileira, o padrão Mercosul, com formato LLLNLNN (L: letra; N: dígito), e o padrão antigo, de placa cinza, com formato LLLNNNN. Ambos têm sete caracteres.
+
+\section{Base de dados}
+\label{sec:base-dados}
+
+A base utilizada é a UFPR-SR-Plates~\cite{nascimento2025toward}, formada por 10.000 sequências (\textit{tracks}) de imagens de placas capturadas por uma câmera instalada em uma via próxima ao Departamento de Informática da Universidade Federal do Paraná, em Curitiba, em condições que simulam a vigilância real. Cada \textit{track} corresponde a um veículo e reúne cinco imagens de baixa resolução (\textit{low resolution}, LR), obtidas com o veículo ainda distante da câmera, e cinco imagens de alta resolução (\textit{high resolution}, HR), obtidas quando ele está mais próximo. No total, são 100.000 imagens. Cada imagem é um recorte da placa e vem acompanhada de um arquivo JSON (\textit{JavaScript Object Notation}) com o texto de referência, o \textit{layout} e as coordenadas dos quatro cantos da placa. A Figura~\ref{fig:exemplos-dataset} mostra duas \textit{tracks} da partição de treino, uma de cada \textit{layout} e de cada resolução de câmera. As imagens LR são pequenas e borradas, e em muitas delas os caracteres são difíceis de distinguir mesmo para uma pessoa, enquanto nas imagens HR o texto é legível. A base é distribuída sob licença acadêmica não comercial, que permite a demonstração de suas imagens em publicações acadêmicas e proíbe a redistribuição.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_exemplos_dataset.pdf}
+  \caption{Exemplos de \textit{tracks} da UFPR-SR-Plates (partição de treino): as cinco imagens LR e as cinco imagens HR de (a) uma placa do padrão antigo, capturada pela câmera de 1280$\times$960 pixels, e (b) uma placa Mercosul, capturada pela câmera de 1920$\times$1080 pixels. Abaixo de cada imagem, suas dimensões em pixels. As imagens foram ampliadas para a mesma altura. Fonte: base UFPR-SR-Plates~\cite{nascimento2025toward}.}
+  \label{fig:exemplos-dataset}
+\end{figure}
+As imagens HR medem em média 83$\times$36 pixels, e as imagens LR, 42$\times$20 pixels (médias sobre todas as 50.000 imagens de cada resolução). Os autores da base definem uma divisão oficial das \textit{tracks} em treino, validação e teste, distribuída com a base, e essa divisão é mantida sem alterações neste trabalho, o que permite comparar mais facilmente os resultados com os de outros trabalhos que usam a mesma base. A Tabela~\ref{tab:dataset} mostra o número de \textit{tracks} de cada \textit{layout} em cada partição. Verificou-se que nenhum texto de placa aparece em mais de uma partição e que todos os rótulos obedecem ao formato do respectivo \textit{layout}.
+
+\input{tabelas/tab_dataset}
+\section{Métodos de reconhecimento comparados}
+\label{sec:reconhecedores}
+
+São comparados quatro métodos de reconhecimento, todos aplicados às mesmas imagens:
+
+\begin{itemize}
+  \item Tesseract~\cite{smith2007tesseract}, versão 5.5.0, motor de OCR de propósito geral, configurado para uma única linha de texto (\texttt{--psm 7}) e restrito ao alfabeto A--Z e 0--9;
+  \item EasyOCR~\cite{easyocr}, versão 1.7.2, com detecção e reconhecimento de texto de propósito geral, restrito ao mesmo alfabeto, em que as caixas de texto lidas como ``BRASIL'' ou ``BR'' são descartadas;
+  \item GP\_LPR~\cite{liu2024irregular}, rede específica para reconhecimento de placas, usada com os pesos pré-treinados na base RodoSol-ALPR~\cite{laroca2022cross}, sem ajuste fino e com o pré-processamento original do modelo;
+  \item CRNN proposta, rede treinada neste trabalho com a partição de treino da UFPR-SR-Plates, descrita a seguir.
+\end{itemize}
+
+Os dois primeiros representam as soluções genéricas de OCR. O GP\_LPR representa o reaproveitamento de um modelo especializado, treinado em outra base, sem refinamento para a base de dados usada neste trabalho.
+
+\section{Rede CRNN proposta}
+\label{sec:crnn}
+
+A rede segue a arquitetura CRNN~\cite{shi2017crnn}, descrita na Seção~\ref{sec:crnn-teoria}, que combina camadas convolucionais, para extrair características visuais, camadas recorrentes, para modelar a sequência de caracteres, e a função de custo CTC~\cite{graves2006ctc}, que dispensa a segmentação prévia dos caracteres. A Figura~\ref{fig:crnn-arquitetura} mostra as camadas da rede e as dimensões da saída de cada uma.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_crnn_arquitetura.pdf}
+  \caption{Arquitetura da CRNN proposta, com as dimensões da saída de cada bloco. BN: normalização em lote; Conv $a\times b$: convolução com filtros de $a\times b$ pixels; MaxPool $a\times b$: subamostragem por máximo em janelas de $a\times b$. Figura elaborada pelo autor.}
+  \label{fig:crnn-arquitetura}
+\end{figure}
+Na entrada, o recorte é convertido para tons de cinza e redimensionado, com preservação da proporção, para caber em 32$\times$128 pixels. A área que sobra é preenchida com branco. A conversão para tons de cinza reduz a entrada a um único canal, já que a informação que distingue os caracteres está no contraste de intensidade entre eles e o fundo, e não na cor. A preservação da proporção evita deformar os caracteres, e o preenchimento com um valor constante evita que a área acrescentada introduza padrões que possam ser confundidos com caracteres.
+
+O extrator convolucional tem cinco blocos de convolução com filtros de 3$\times$3 pixels, cada um seguido de normalização em lote e ativação ReLU, com 32, 64, 128, 256 e 256 filtros. As duas primeiras subamostragens reduzem a altura e a largura à metade. As duas seguintes, de 2$\times$1, e a última convolução reduzem apenas a altura, que chega a 1, enquanto a largura permanece em 32. A saída é, portanto, uma sequência de 32 vetores de 256 dimensões.
+
+Essa sequência passa por duas camadas LSTM bidirecionais, com 128 unidades por direção e \textit{dropout} de 0,15 entre as camadas, e depois por uma camada linear com 37 saídas (36 caracteres mais o símbolo em branco do CTC). As camadas bidirecionais permitem que a classificação de cada posição considere o contexto à esquerda e à direita, o que ajuda a distinguir caracteres visualmente parecidos, como O e 0, cuja classe depende da posição na placa. O \textit{dropout} é uma regularização leve, já que o aumento de dados e o decaimento de pesos, descritos na Seção~\ref{sec:treinamento}, também atuam contra o sobreajuste. A rede tem 1.320.677 parâmetros, cerca de metade dos 2.622.587 do GP\_LPR.
+
+Na inferência, usa-se a decodificação gulosa do CTC. Em cada um dos 32 passos escolhe-se a classe mais provável, as repetições consecutivas são colapsadas e os símbolos em branco são removidos. Como o texto de uma placa é uma sequência arbitrária de letras e dígitos, sem dicionário ou modelo de linguagem que restrinja as leituras possíveis, a decodificação gulosa é a opção mais simples e rápida. As restrições de formato são tratadas separadamente, no pós-processamento (Seção~\ref{sec:pos-processamento}).
+
+Os valores da arquitetura seguem a estrutura da CRNN original~\cite{shi2017crnn}, reduzida para a tarefa. A altura de entrada de 32 pixels é a mesma da CRNN original, e a largura de 128 pixels acomoda a proporção dos recortes, que são de 2,1 a 2,3 vezes mais largos que altos, em média. A preservação de 32 colunas na saída do extrator é necessária porque o CTC exige uma sequência mais longa que o texto, com espaço para os sete caracteres da placa e para os símbolos em branco que separam caracteres repetidos, como em ``AA''. O número de filtros, que cresce a cada bloco até 256 para compensar a perda de resolução espacial com mais mapas de características, e as camadas LSTM com 128 unidades por direção foram dimensionados para um alfabeto de apenas 36 caracteres e textos de comprimento fixo, o que resulta em uma rede de cerca de 1,3 milhão de parâmetros, que pode ser treinada em poucos minutos em uma única GPU. Esses valores não foram otimizados por uma busca sistemática de hiperparâmetros, e essa limitação é discutida na Seção~\ref{sec:limitacoes}.
+
+\section{Treinamento}
+\label{sec:treinamento}
+
+A rede é treinada com as 39.660 imagens (LR e HR) das \textit{tracks} de treino dos dois \textit{layouts}, em lotes de 128 imagens, o que corresponde a cerca de 310 atualizações dos parâmetros por época. O otimizador é o AdamW~\cite{loshchilov2019decoupled}, que adapta a taxa de aprendizado de cada parâmetro (Seção~\ref{sec:treinamento-teoria}) e, por isso, é menos sensível ao valor inicial dessa taxa que o gradiente descendente simples. A taxa de aprendizado inicial é de $10^{-3}$, valor padrão do otimizador na biblioteca PyTorch, e o decaimento de pesos é de $10^{-4}$, valor pequeno que atua como regularização leve. A norma do gradiente é limitada a 5 para evitar a explosão do gradiente nas camadas recorrentes, discutida na Seção~\ref{sec:rnn}~\cite{bengio1994learning}. A semente aleatória é fixa (42) para que o treinamento possa ser reproduzido, e a influência da aleatoriedade sobre os resultados é avaliada na Seção~\ref{sec:sementes}, com outras duas sementes.
+
+Como aumento de dados, cada imagem de treino recebe, a cada época, uma variação aleatória de contraste de até $\pm$15\% e de brilho de até $\pm$8\%, de acordo com a Equação~\ref{eq:brilho-contraste}, e, com probabilidade de 35\%, ruído gaussiano com desvio-padrão de 0,025 (na escala de intensidade de 0 a 1). Essas transformações simulam as variações de iluminação, exposição e ruído do sensor descritas na Seção~\ref{sec:qualidade}. As intensidades foram mantidas pequenas para que os caracteres continuem legíveis, e a probabilidade de 35\% faz com que a maior parte das imagens seja vista sem ruído. Esses valores foram definidos manualmente, sem busca sistemática.
+
+Ao fim de cada época, a rede é avaliada na partição de validação. O critério de seleção é a média da acurácia exata (Equação~\ref{eq:acc}) nas imagens LR e HR da validação. A acurácia exata é a métrica de interesse porque, como discutido na Seção~\ref{sec:metricas-teoria}, uma leitura com um único caractere errado identifica outro veículo e não tem utilidade em aplicações como fiscalização e controle de acesso. A média entre as duas resoluções dá o mesmo peso a LR e HR. Como a acurácia em LR é bem menor, selecionar apenas pela HR poderia favorecer modelos que pioram em baixa resolução.
+
+A mesma métrica controla a taxa de aprendizado e a parada antecipada. A taxa é reduzida à metade após duas épocas sem melhora da acurácia média, até o mínimo de $10^{-5}$, o que permite ajustes cada vez mais finos quando o desempenho estaciona. O treinamento é interrompido após oito épocas sem melhora. A paciência da parada é maior que a da redução da taxa para que a rede tenha a chance de melhorar depois de algumas reduções antes de o treinamento ser encerrado. O limite de 60 épocas funciona apenas como teto de segurança. No modelo principal, o treinamento termina antes dele.
+
+A Figura~\ref{fig:crnn-treino} mostra a evolução do treinamento. Na Figura~\ref{fig:crnn-treino}(a), o eixo horizontal representa a época e o vertical, a perda CTC média nas partições de treino e de validação. Na Figura~\ref{fig:crnn-treino}(b), o eixo vertical representa a acurácia exata por imagem na validação, separada em HR e LR. Observa-se que a perda de treino cai continuamente, enquanto a perda de validação alcança o mínimo na nona época e depois volta a subir lentamente. A acurácia exata de validação, por outro lado, continua aumentando até cerca da época 20 e depois se estabiliza, com pequenas oscilações.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_crnn_treino_a.pdf}
+    \caption{Perda CTC}
+    \label{fig:crnn-treino-perda}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_crnn_treino_b.pdf}
+    \caption{Acurácia exata na validação}
+    \label{fig:crnn-treino-acuracia}
+  \end{subfigure}
+  \caption{Evolução do treinamento da CRNN: perda CTC nas partições de treino e de validação (a) e acurácia exata por imagem na validação, separada por resolução (b). A linha tracejada indica a época selecionada.}
+  \label{fig:crnn-treino}
+\end{figure}
+A queda da perda de treino acompanhada da subida da perda de validação é o sinal de sobreajuste descrito na Seção~\ref{sec:treinamento-teoria}. Neste caso, porém, ele se manifesta na confiança das leituras, e não no número de acertos. A perda CTC é a média de $-\ln p(y \mid x)$ (Equação~\ref{eq:ctc}). Quando a rede erra uma placa com confiança alta, a probabilidade atribuída ao texto correto fica muito próxima de zero e o termo $-\ln p$ correspondente cresce sem limite. Assim, à medida que o treinamento avança, um número relativamente pequeno de erros cometidos com confiança cada vez maior eleva a perda média, mesmo que o número de placas lidas corretamente continue crescendo. Por isso, a seleção pela perda CTC de validação, que seria a escolha mais comum, levaria a um modelo pior segundo a métrica de interesse. O modelo da época 9, de menor perda, acerta em média 37,9\% das placas da validação (53,9\% em HR e 21,9\% em LR), contra 45,4\% do modelo selecionado. A escolha da acurácia exata como critério de seleção decorre dessa observação empírica.
+
+O treinamento para na época 56, e o modelo selecionado é o da época 48, a de maior acurácia exata média de validação (45,4\%, com 63,5\% em HR e 27,3\% em LR), indicada pela linha tracejada. A partir da época 36, a acurácia média varia entre 44,9\% e 45,4\%, de modo que as épocas finais têm desempenho praticamente equivalente. A regra de escolher a época de maior acurácia, definida antes do treinamento, evita uma escolha subjetiva entre elas. As oito épocas seguintes não superam esse valor, o que encerra o treinamento. A partição de teste não é usada em nenhum momento para treino ou validação.
+
+\section{Pós-processamento}
+\label{sec:pos-processamento}
+
+O sistema proposto insere três etapas de pós-processamento, que visam reduzir os erros de leitura e sinalizar leituras implausíveis sem alterar a rede. Para isso, elas exploram duas informações que a CRNN não usa ao ler uma imagem isolada. A primeira é a redundância entre os quadros de um mesmo veículo. A segunda é o conhecimento prévio sobre o formato das placas brasileiras.
+
+Na primeira etapa, ocorre a votação entre quadros. Como cada veículo aparece em cinco quadros de mesma resolução, as leituras podem ser combinadas por voto majoritário em cada posição. Em cada posição, escolhe-se o caractere mais frequente entre os cinco quadros. O voto é feito por posição, e não sobre a leitura inteira, porque os erros da CRNN costumam atingir um ou dois caracteres, em posições que variam de um quadro para outro. Por exemplo, considere uma placa fictícia BRA2E19 cujas cinco leituras sejam 8RA2E19, BPA2E19, BRA7E19, BRA2F19 e BRA2E14. Nenhuma está correta e todas são diferentes entre si, de modo que o voto sobre a leitura inteira não chega à placa correta. Em cada posição, porém, quatro das cinco leituras concordam com o caractere correto, e o voto por posição recupera BRA2E19. A mesma estratégia é adotada por Nascimento \textit{et al.}~\cite{nascimento2025toward} na UFPR-SR-Plates, e, entre as estratégias de combinação avaliadas pelos autores, é a que traz os maiores ganhos. Na validação, o voto por posição acerta 1.399 das 2.029 \textit{tracks} em HR e 784 em LR, contra 1.368 e 713 do voto sobre a leitura inteira. Entram no voto apenas as leituras com sete caracteres, porque, em uma leitura com caracteres a mais ou a menos, as posições ficam desalinhadas em relação às demais. Em caso de empate em uma posição, prevalece o caractere do quadro de menor índice na \textit{track}, regra simples e determinística que garante o mesmo resultado em execuções repetidas. Se nenhuma leitura tiver sete caracteres, a \textit{track} é considerada não lida. Como cada posição é decidida separadamente, a leitura obtida pela votação não obedece necessariamente a um dos formatos.
+
+A segunda etapa é a validação de formato. A leitura é considerada válida se obedecer a uma das expressões regulares apresentadas na Seção~\ref{sec:placas}, a do padrão Mercosul ou a do padrão antigo. Como toda placa dos dois padrões considerados obedece a uma dessas expressões, uma leitura inválida está necessariamente errada. A leitura inválida não é descartada. Ela é marcada como tal, o que permite, em uma aplicação, encaminhá-la para revisão manual ou para uma nova captura, em vez de aceitá-la como identificação do veículo. A fração de leituras válidas é reportada para cada método, como indicador de quanto cada um aprendeu a estrutura das placas.
+
+De forma complementar, aplica-se uma correção heurística, avaliada como variante separada. Ela atua apenas sobre as leituras com sete caracteres e formato inválido. Nessas leituras, ela troca letras por dígitos visualmente parecidos (e vice-versa) nas posições em que o formato exige a outra classe de caracteres, como O$\to$0, I$\to$1, B$\to$8 e S$\to$5. Como o \textit{layout} não é conhecido de antemão, a leitura é comparada com os dois gabaritos de posições (Mercosul e antigo), e aplica-se o que exige menos trocas. Se a troca necessária não tiver correspondência, como uma letra sem dígito parecido, a leitura permanece inalterada. Como a correção só modifica leituras que já estão erradas, em uma leitura individual ela não pode transformar um acerto em erro. Na avaliação por \textit{track}, a correção é aplicada a cada quadro antes da votação e, por isso, pode alterar o resultado do voto nos dois sentidos. Por essas razões, e por ser uma regra externa à rede, os resultados com e sem a correção são apresentados separadamente. Somar o seu efeito ao do modelo dificulta distinguir o que a rede aprendeu do que a regra corrige.
+
+\section{Aplicação das métricas}
+\label{sec:metricas}
+
+Os métodos são comparados pelas métricas definidas na Seção~\ref{sec:metricas-teoria}, a acurácia exata, a CER e a acurácia por caractere, calculadas sobre os sete caracteres de cada placa ($N_i = 7$ na Equação~\ref{eq:cer}). Também são reportados a fração de leituras com formato válido e o tempo médio de reconhecimento por imagem.
+
+As métricas são calculadas por imagem e por \textit{track} (após a votação) e separadas por resolução (LR e HR) e por \textit{layout}.
+
+\section{Metodologia experimental}
+\label{sec:protocolo}
+
+Todas as decisões de projeto (arquitetura, critério de seleção, pré-processamento e heurísticas) são tomadas apenas com as partições de treino e de validação. Antes da avaliação no teste, a configuração de cada método é congelada e registrada no repositório do projeto\footnote{O código-fonte, os resumos das métricas e o texto deste trabalho estão disponíveis em \url{https://github.com/diegogalhano/plate-detection-project}. Por restrição de licença, o repositório não inclui os dados do UFPR-SR-Plates nem os arquivos com os textos das placas.}, com os pesos identificados por \textit{hash} SHA-256 (\textit{Secure Hash Algorithm} de 256 bits). Só então o conjunto de teste é avaliado, uma única vez, com essa configuração. Com isso, o resultado no teste estima o desempenho em placas que não influenciaram nenhuma escolha, o que evita o vazamento de dados descrito na Seção~\ref{sec:treinamento-teoria}.
+
+As análises complementares seguem a mesma regra. As duas sementes adicionais da CRNN (7 e 123) são definidas antes do treinamento e avaliadas no teste apenas para medir a variabilidade entre execuções (Seção~\ref{sec:sementes}), sem substituir o modelo principal. Na rejeição por confiança (Seção~\ref{sec:rejeicao}), os limiares são calculados apenas na validação e aplicados sem alteração ao teste.
+
+Para verificar se a diferença de acurácia exata entre os dois melhores métodos é estatisticamente significativa, aplica-se o teste de McNemar (Seção~\ref{sec:metricas-teoria}), em que A é a CRNN e B é o GP\_LPR. O teste se restringe a esse par porque os dois motores de OCR genéricos ficam muito abaixo dos modelos especializados (Seção~\ref{sec:resultados-gerais}). O teste de McNemar é adequado porque os dois métodos são avaliados sobre as mesmas imagens, de modo que os resultados formam pares, e um teste para amostras independentes ignoraria essa relação. O valor-$p$ é obtido pela versão exata do teste, válida para qualquer número de pares discordantes.
+
+O teste é feito por imagem e por \textit{track}. Como os cinco quadros de uma \textit{track} mostram o mesmo veículo, os acertos em imagens de uma mesma \textit{track} não são independentes, e o teste por imagem tende a superestimar a significância. O teste por \textit{track}, em que cada veículo conta uma única vez, respeita a hipótese de independência e é a principal referência para a conclusão.
+
+Os experimentos são executados em Python 3.14 com PyTorch 2.14, em um computador com GPU (\textit{Graphics Processing Unit}) NVIDIA RTX 3060 de 12 GB e processador AMD Ryzen 5 5600G. O tempo de reconhecimento é medido em 1.000 imagens da validação, processadas uma de cada vez, em uma execução sem outros processos concorrentes. A CRNN, o GP\_LPR e o EasyOCR são executados na GPU, e o Tesseract, que não tem suporte a GPU, na CPU (\textit{Central Processing Unit}).

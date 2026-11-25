@@ -1,0 +1,19 @@
+split=validation; layouts=both; 20290 imagens; 2029 tracks; dispositivo=cuda
+[tesseract] 2000/20290 (160s)
+[tesseract] 4000/20290 (317s)
+[tesseract] 6000/20290 (474s)
+[tesseract] 8000/20290 (631s)
+[tesseract] 10000/20290 (787s)
+[tesseract] 12000/20290 (946s)
+[tesseract] 14000/20290 (1103s)
+[tesseract] 16000/20290 (1261s)
+[tesseract] 18000/20290 (1417s)
+[tesseract] 20000/20290 (1582s)
+[tesseract] 20290/20290 (1605s)
+  tesseract imagem all: exato 1.91% CER 83.22% caract. 9.44% t=79.055 ms
+  tesseract imagem hr : exato 3.82% CER 69.07% caract. 18.22% t=79.091 ms
+  tesseract imagem lr : exato 0.00% CER 97.38% caract. 0.67% t=79.018 ms
+  tesseract track  all: exato 3.87% CER 82.57% caract. 16.86% 
+  tesseract track  hr : exato 7.74% CER 65.90% caract. 32.99% 
+  tesseract track  lr : exato 0.00% CER 99.25% caract. 0.72% 
+Resumo: ./outputs/eval/validation_summary_tesseract.csv

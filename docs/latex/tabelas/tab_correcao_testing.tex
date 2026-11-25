@@ -1,0 +1,24 @@
+% Gerado por scripts/make_report.py — não editar à mão.
+\begin{table}[htbp]
+\centering
+\caption{Efeito da correção heurística letra$\leftrightarrow$dígito guiada pelo formato da placa no conjunto de teste. Válido: fração de leituras brutas que já obedecem a um dos formatos; $\Delta$: variação da acurácia exata em pontos percentuais.}
+\label{tab:correcao-testing}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+ & & \multicolumn{4}{c}{Por imagem (\%)} & \multicolumn{4}{c}{Por \textit{track} (\%)} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+Método & Res. & Válido & Bruto & Corr. & $\Delta$ & Válido & Bruto & Corr. & $\Delta$ \\
+\midrule
+CRNN (proposta) & HR & 94,4 & 63,6 & 63,6 & +0,00 & 98,6 & 69,2 & 69,2 & +0,00 \\
+ & LR & 89,1 & 27,1 & 27,1 & +0,00 & 99,1 & 38,3 & 38,3 & +0,00 \\
+GP\_LPR (pré-treinado) & HR & 95,7 & 50,3 & 50,3 & +0,00 & 98,1 & 61,4 & 61,4 & +0,03 \\
+ & LR & 87,5 & 0,9 & 0,9 & +0,00 & 92,7 & 1,3 & 1,3 & +0,00 \\
+EasyOCR & HR & 19,2 & 7,3 & 9,2 & +1,89 & 31,6 & 11,9 & 15,1 & +3,24 \\
+ & LR & 0,1 & 0,0 & 0,0 & +0,00 & 0,2 & 0,0 & 0,0 & +0,02 \\
+Tesseract & HR & 8,9 & 3,7 & 5,2 & +1,52 & 19,1 & 7,5 & 11,3 & +3,79 \\
+ & LR & 0,1 & 0,0 & 0,0 & +0,00 & 0,3 & 0,0 & 0,0 & +0,00 \\
+\bottomrule
+\end{tabular}
+\end{table}

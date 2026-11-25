@@ -1,0 +1,104 @@
+Dispositivo: cuda; batch: 128; épocas máximas: 60
+Treino: 39660 imagens; validação: 20290 imagens
+Pré-processadas 5000/39660 imagens
+Pré-processadas 10000/39660 imagens
+Pré-processadas 15000/39660 imagens
+Pré-processadas 20000/39660 imagens
+Pré-processadas 25000/39660 imagens
+Pré-processadas 30000/39660 imagens
+Pré-processadas 35000/39660 imagens
+Pré-processadas 39660/39660 imagens
+Pré-processadas 5000/20290 imagens
+Pré-processadas 10000/20290 imagens
+Pré-processadas 15000/20290 imagens
+Pré-processadas 20000/20290 imagens
+Pré-processadas 20290/20290 imagens
+Época 1/60: loss treino=3.2231; val CTC=2.8638; val exato HR=0.000000 (caract. 0.137070); LR=0.000000 (caract. 0.134788); fusão HR=0.000000; LR=0.000000; 12.5s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 2/60: loss treino=2.7130; val CTC=2.7252; val exato HR=0.000000 (caract. 0.158234); LR=0.000000 (caract. 0.153249); fusão HR=0.000000; LR=0.000000; 11.4s
+Época 3/60: loss treino=2.6121; val CTC=2.6137; val exato HR=0.000000 (caract. 0.207379); LR=0.000000 (caract. 0.185961); fusão HR=0.000000; LR=0.000000; 11.4s
+Época 4/60: loss treino=2.2916; val CTC=2.1044; val exato HR=0.000000 (caract. 0.363022); LR=0.000000 (caract. 0.314117); fusão HR=0.000000; LR=0.000000; 11.4s
+Época 5/60: loss treino=1.7840; val CTC=1.6801; val exato HR=0.004337 (caract. 0.554235); LR=0.002267 (caract. 0.441090); fusão HR=0.005421; LR=0.001479; 11.5s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 6/60: loss treino=1.3361; val CTC=1.2401; val exato HR=0.064367 (caract. 0.707512); LR=0.024741 (caract. 0.567429); fusão HR=0.084278; LR=0.040414; 11.5s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 7/60: loss treino=0.9770; val CTC=1.0083; val exato HR=0.151700 (caract. 0.793354); LR=0.054017 (caract. 0.631430); fusão HR=0.191720; LR=0.082307; 11.5s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 8/60: loss treino=0.7410; val CTC=0.8827; val exato HR=0.282997 (caract. 0.842822); LR=0.094234 (caract. 0.665775); fusão HR=0.344012; LR=0.137506; 11.5s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 9/60: loss treino=0.5945; val CTC=0.7867; val exato HR=0.369640 (caract. 0.868042); LR=0.133662 (caract. 0.693910); fusão HR=0.439133; LR=0.196156; 11.5s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 10/60: loss treino=0.4953; val CTC=0.7343; val exato HR=0.419024 (caract. 0.882940); LR=0.158502 (caract. 0.714089); fusão HR=0.486939; LR=0.235091; 11.5s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 11/60: loss treino=0.4209; val CTC=0.7108; val exato HR=0.475308 (caract. 0.896261); LR=0.168556 (caract. 0.722495); fusão HR=0.544603; LR=0.241005; 11.5s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 12/60: loss treino=0.3680; val CTC=0.7359; val exato HR=0.453327 (caract. 0.890136); LR=0.168457 (caract. 0.720369); fusão HR=0.526368; LR=0.252341; 11.5s
+Época 13/60: loss treino=0.3170; val CTC=0.7006; val exato HR=0.508231 (caract. 0.903781); LR=0.194086 (caract. 0.733282); fusão HR=0.570724; LR=0.284377; 11.5s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 14/60: loss treino=0.2844; val CTC=0.7034; val exato HR=0.516116 (caract. 0.906851); LR=0.194579 (caract. 0.735647); fusão HR=0.594381; LR=0.273534; 11.5s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 15/60: loss treino=0.2543; val CTC=0.6991; val exato HR=0.534746 (caract. 0.909822); LR=0.204830 (caract. 0.740984); fusão HR=0.607689; LR=0.286841; 11.5s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 16/60: loss treino=0.2272; val CTC=0.7108; val exato HR=0.544998 (caract. 0.912610); LR=0.203844 (caract. 0.740224); fusão HR=0.613603; LR=0.289305; 11.5s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 17/60: loss treino=0.1955; val CTC=0.7233; val exato HR=0.538492 (caract. 0.910892); LR=0.206210 (caract. 0.741942); fusão HR=0.613110; LR=0.298669; 11.5s
+Época 18/60: loss treino=0.1859; val CTC=0.7335; val exato HR=0.533070 (caract. 0.910399); LR=0.201281 (caract. 0.739266); fusão HR=0.607196; LR=0.296698; 11.5s
+Época 19/60: loss treino=0.1606; val CTC=0.7335; val exato HR=0.551996 (caract. 0.915567); LR=0.208871 (caract. 0.742632); fusão HR=0.631838; LR=0.316412; 11.5s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 20/60: loss treino=0.1482; val CTC=0.7529; val exato HR=0.547265 (caract. 0.913962); LR=0.210350 (caract. 0.744167); fusão HR=0.622967; LR=0.307048; 11.5s
+Época 21/60: loss treino=0.1367; val CTC=0.7672; val exato HR=0.550419 (caract. 0.914581); LR=0.212223 (caract. 0.743702); fusão HR=0.627896; LR=0.321341; 11.5s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 22/60: loss treino=0.1253; val CTC=0.7974; val exato HR=0.543815 (caract. 0.912990); LR=0.198423 (caract. 0.739435); fusão HR=0.618531; LR=0.285362; 11.5s
+Época 23/60: loss treino=0.1121; val CTC=0.7912; val exato HR=0.542829 (caract. 0.912652); LR=0.202661 (caract. 0.736704); fusão HR=0.614588; LR=0.298176; 11.5s
+Época 24/60: loss treino=0.1032; val CTC=0.8099; val exato HR=0.552982 (caract. 0.913596); LR=0.213406 (caract. 0.743956); fusão HR=0.634303; LR=0.311483; 11.5s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 25/60: loss treino=0.0908; val CTC=0.8291; val exato HR=0.554362 (caract. 0.914638); LR=0.218038 (caract. 0.745490); fusão HR=0.631838; LR=0.312962; 11.6s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 26/60: loss treino=0.0850; val CTC=0.8547; val exato HR=0.564613 (caract. 0.916159); LR=0.207196 (caract. 0.739295); fusão HR=0.637753; LR=0.303598; 11.4s
+Época 27/60: loss treino=0.0744; val CTC=0.8379; val exato HR=0.570429 (caract. 0.918510); LR=0.220897 (caract. 0.747307); fusão HR=0.646624; LR=0.326762; 11.4s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 28/60: loss treino=0.0861; val CTC=0.8658; val exato HR=0.551010 (caract. 0.913525); LR=0.210941 (caract. 0.741167); fusão HR=0.632331; LR=0.310005; 11.4s
+Época 29/60: loss treino=0.0760; val CTC=0.8589; val exato HR=0.565500 (caract. 0.916553); LR=0.220108 (caract. 0.745786); fusão HR=0.629867; LR=0.321341; 11.4s
+Época 30/60: loss treino=0.0738; val CTC=0.8734; val exato HR=0.553573 (caract. 0.914919); LR=0.221390 (caract. 0.746518); fusão HR=0.628881; LR=0.317891; 11.5s
+Época 31/60: loss treino=0.0422; val CTC=0.8645; val exato HR=0.580384 (caract. 0.920904); LR=0.233810 (caract. 0.755629); fusão HR=0.647117; LR=0.333169; 11.4s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 32/60: loss treino=0.0323; val CTC=0.8875; val exato HR=0.576639 (caract. 0.919876); LR=0.231641 (caract. 0.754700); fusão HR=0.648103; LR=0.338590; 11.4s
+Época 33/60: loss treino=0.0313; val CTC=0.9116; val exato HR=0.566782 (caract. 0.917947); LR=0.216757 (caract. 0.748574); fusão HR=0.638245; LR=0.316412; 11.4s
+Época 34/60: loss treino=0.0308; val CTC=0.9343; val exato HR=0.582060 (caract. 0.920721); LR=0.225136 (caract. 0.749321); fusão HR=0.655002; LR=0.323805; 11.4s
+Época 35/60: loss treino=0.0236; val CTC=0.9144; val exato HR=0.583736 (caract. 0.921679); LR=0.231740 (caract. 0.756446); fusão HR=0.655002; LR=0.329719; 11.4s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 36/60: loss treino=0.0204; val CTC=0.9215; val exato HR=0.583637 (caract. 0.922045); LR=0.235880 (caract. 0.758051); fusão HR=0.651552; LR=0.336619; 11.4s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 37/60: loss treino=0.0188; val CTC=0.9305; val exato HR=0.583834 (caract. 0.921833); LR=0.239921 (caract. 0.756178); fusão HR=0.655988; LR=0.350419; 11.4s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 38/60: loss treino=0.0182; val CTC=0.9331; val exato HR=0.587777 (caract. 0.922242); LR=0.232233 (caract. 0.755854); fusão HR=0.662888; LR=0.333662; 11.4s
+Época 39/60: loss treino=0.0169; val CTC=0.9464; val exato HR=0.586693 (caract. 0.922453); LR=0.234795 (caract. 0.756094); fusão HR=0.653524; LR=0.336619; 11.5s
+Época 40/60: loss treino=0.0168; val CTC=0.9557; val exato HR=0.581666 (caract. 0.921524); LR=0.232528 (caract. 0.755460); fusão HR=0.647117; LR=0.331198; 11.4s
+Época 41/60: loss treino=0.0133; val CTC=0.9492; val exato HR=0.588467 (caract. 0.922932); LR=0.236077 (caract. 0.758431); fusão HR=0.653524; LR=0.336619; 11.4s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 42/60: loss treino=0.0122; val CTC=0.9560; val exato HR=0.584130 (caract. 0.922425); LR=0.234105 (caract. 0.757248); fusão HR=0.643667; LR=0.332183; 11.4s
+Época 43/60: loss treino=0.0119; val CTC=0.9714; val exato HR=0.587383 (caract. 0.922974); LR=0.233908 (caract. 0.757981); fusão HR=0.653524; LR=0.343026; 11.4s
+Época 44/60: loss treino=0.0112; val CTC=0.9728; val exato HR=0.585017 (caract. 0.922031); LR=0.230557 (caract. 0.754897); fusão HR=0.656481; LR=0.333662; 11.4s
+Época 45/60: loss treino=0.0108; val CTC=0.9668; val exato HR=0.588664 (caract. 0.922932); LR=0.237457 (caract. 0.758417); fusão HR=0.656481; LR=0.334648; 11.4s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 46/60: loss treino=0.0099; val CTC=0.9665; val exato HR=0.587679 (caract. 0.922721); LR=0.234993 (caract. 0.757361); fusão HR=0.655495; LR=0.332183; 11.4s
+Época 47/60: loss treino=0.0096; val CTC=0.9730; val exato HR=0.589650 (caract. 0.923213); LR=0.236471 (caract. 0.758488); fusão HR=0.657467; LR=0.335140; 11.5s
+Época 48/60: loss treino=0.0092; val CTC=0.9727; val exato HR=0.590241 (caract. 0.923537); LR=0.237851 (caract. 0.758291); fusão HR=0.656481; LR=0.337112; 11.4s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 49/60: loss treino=0.0089; val CTC=0.9744; val exato HR=0.591129 (caract. 0.923636); LR=0.234894 (caract. 0.758544); fusão HR=0.656974; LR=0.336126; 11.4s
+Época 50/60: loss treino=0.0086; val CTC=0.9724; val exato HR=0.590931 (caract. 0.923819); LR=0.235091 (caract. 0.758502); fusão HR=0.662395; LR=0.337112; 11.4s
+Época 51/60: loss treino=0.0083; val CTC=0.9838; val exato HR=0.591523 (caract. 0.923565); LR=0.235683 (caract. 0.758403); fusão HR=0.660917; LR=0.335633; 11.4s
+Época 52/60: loss treino=0.0081; val CTC=0.9830; val exato HR=0.592706 (caract. 0.923749); LR=0.236570 (caract. 0.758868); fusão HR=0.662395; LR=0.333662; 11.4s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 53/60: loss treino=0.0078; val CTC=0.9842; val exato HR=0.590143 (caract. 0.923453); LR=0.238443 (caract. 0.759783); fusão HR=0.659931; LR=0.342040; 11.4s
+Época 54/60: loss treino=0.0079; val CTC=0.9889; val exato HR=0.589749 (caract. 0.923143); LR=0.239231 (caract. 0.758459); fusão HR=0.659931; LR=0.335633; 11.5s
+Época 55/60: loss treino=0.0078; val CTC=0.9835; val exato HR=0.590734 (caract. 0.923467); LR=0.237555 (caract. 0.757854); fusão HR=0.660917; LR=0.338098; 11.4s
+Época 56/60: loss treino=0.0080; val CTC=0.9843; val exato HR=0.593396 (caract. 0.924016); LR=0.237950 (caract. 0.759065); fusão HR=0.664860; LR=0.337605; 11.4s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 57/60: loss treino=0.0074; val CTC=0.9845; val exato HR=0.593691 (caract. 0.924312); LR=0.240611 (caract. 0.759783); fusão HR=0.662395; LR=0.339576; 11.5s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2_seed123.pt
+Época 58/60: loss treino=0.0074; val CTC=0.9844; val exato HR=0.591523 (caract. 0.923861); LR=0.237753 (caract. 0.759051); fusão HR=0.661902; LR=0.345490; 11.5s
+Época 59/60: loss treino=0.0074; val CTC=0.9855; val exato HR=0.591917 (caract. 0.923960); LR=0.238935 (caract. 0.759473); fusão HR=0.657960; LR=0.342533; 11.5s
+Época 60/60: loss treino=0.0071; val CTC=0.9893; val exato HR=0.592410 (caract. 0.924157); LR=0.237457 (caract. 0.758938); fusão HR=0.664860; LR=0.341548; 11.4s
+Histórico: ./outputs/logs/crnn_v2_seed123_history.csv
+Checkpoint selecionado pela validação: ./weights/ufpr_sr_crnn_v2_seed123.pt

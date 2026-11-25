@@ -1,0 +1,20 @@
+% Gerado por scripts/make_report.py — não editar à mão.
+\begin{table}[htbp]
+\centering
+\caption{Acurácia exata (\%) por \textit{layout} e resolução no conjunto de teste. M: Mercosul; A: \textit{layout} antigo (cinza).}
+\label{tab:layout-testing}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & \multicolumn{4}{c}{Por imagem} & \multicolumn{4}{c}{Por \textit{track}} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Método & M-HR & M-LR & A-HR & A-LR & M-HR & M-LR & A-HR & A-LR \\
+\midrule
+CRNN (proposta) & 65,8 & 29,3 & 61,5 & 24,8 & 71,1 & 41,4 & 67,3 & 35,2 \\
+GP\_LPR (pré-treinado) & 43,8 & 0,2 & 56,9 & 1,6 & 55,8 & 0,1 & 67,0 & 2,5 \\
+EasyOCR & 2,9 & 0,0 & 11,7 & 0,0 & 4,7 & 0,0 & 19,1 & 0,0 \\
+Tesseract & 1,6 & 0,0 & 5,9 & 0,0 & 3,7 & 0,0 & 11,2 & 0,0 \\
+\bottomrule
+\end{tabular}
+\end{table}

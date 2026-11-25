@@ -1,0 +1,16 @@
+% Gerado por scripts/make_report.py — não editar à mão.
+\begin{table}[htbp]
+\centering
+\caption{Teste de McNemar pareado entre a CRNN (proposta) e o GP\_LPR (pré-treinado) no conjunto de teste, sobre o acerto exato de cada imagem (ou \textit{track} após a votação). Só A: acertos apenas da CRNN; só B: acertos apenas do GP\_LPR. $\chi^2$ com correção de continuidade; valor-$p$ do teste exato (binomial bilateral).}
+\label{tab:mcnemar-testing}
+\begin{tabular}{llrrrrrrr}
+\toprule
+Res. & Nível & $n$ & Ambos & Só A & Só B & Nenhum & $\chi^2$ & $p$ \\
+\midrule
+HR & Imagem & 20.025 & 7.327 & 5.415 & 2.756 & 4.527 & 864,6 & $<0{,}001$ \\
+ & \textit{Track} & 4.005 & 1.893 & 879 & 565 & 668 & 67,8 & $<0{,}001$ \\
+LR & Imagem & 20.025 & 122 & 5.297 & 55 & 14.551 & 5132,3 & $<0{,}001$ \\
+ & \textit{Track} & 4.005 & 39 & 1.495 & 14 & 2.457 & 1451,6 & $<0{,}001$ \\
+\bottomrule
+\end{tabular}
+\end{table}

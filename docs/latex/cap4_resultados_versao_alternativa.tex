@@ -1,0 +1,120 @@
+% Capítulo 4 — Resultados e avaliação
+
+\chapter{Resultados e avaliação}
+\label{cap:resultados}
+\thispagestyle{empty}
+
+Este capítulo apresenta os resultados dos quatro métodos descritos na Seção~\ref{sec:reconhecedores}, obtidos no conjunto de teste da UFPR-SR-Plates com a configuração congelada segundo a metodologia da Seção~\ref{sec:protocolo}. O conjunto de teste tem 4.005 \textit{tracks} (2.007 Mercosul e 1.998 do padrão antigo) e, portanto, 20.025 imagens em cada resolução.
+
+\section{Desempenho geral}
+\label{sec:resultados-gerais}
+
+A Tabela~\ref{tab:resultados-testing} resume o desempenho dos métodos. Para cada método e resolução, ela traz a acurácia exata, a CER e a acurácia por caractere calculadas por imagem e, nas duas últimas colunas, a acurácia exata e a CER calculadas por \textit{track}, após a votação por posição entre os cinco quadros. A CRNN proposta apresenta o melhor resultado em todas as condições. Nas imagens de alta resolução, lê corretamente 63,6\% das placas, com CER de 6,5\%, contra 50,3\% e 11,8\% do GP\_LPR. Nas imagens de baixa resolução, a diferença é muito maior. A CRNN alcança 27,1\% de acurácia exata, enquanto o GP\_LPR fica em 0,9\% e os dois motores de OCR genéricos não acertam nenhuma placa.
+
+\input{tabelas/tab_resultados_testing}
+A Figura~\ref{fig:acuracia-teste} mostra a acurácia exata de cada método. A Figura~\ref{fig:acuracia-teste}(a) traz os resultados por imagem e a Figura~\ref{fig:acuracia-teste}(b), por \textit{track}, após a votação. Em cada gráfico, o eixo horizontal agrupa os métodos, o eixo vertical representa a acurácia exata, e as barras azuis e laranjas correspondem às imagens HR e LR, respectivamente. A comparação entre os dois gráficos mostra o efeito da votação entre quadros, que aumenta a acurácia exata de todos os métodos que produzem leituras úteis. Para a CRNN, o ganho é de 5,6 pontos percentuais em HR (de 63,6\% para 69,2\%) e de 11,2 pontos em LR (de 27,1\% para 38,3\%). O ganho maior em LR é coerente com o tipo de erro que ocorre nessa resolução, pois leituras de quadros diferentes erram em posições diferentes, e o voto por posição (Seção~\ref{sec:pos-processamento}) corrige parte desses erros independentes. Para o GP\_LPR em HR, o ganho é de 11,1 pontos (de 50,3\% para 61,4\%). Os motores genéricos também melhoram em HR, o EasyOCR de 7,3\% para 11,9\% e o Tesseract de 3,7\% para 7,5\%, mas continuam muito abaixo dos modelos especializados. Em 1,4\% das \textit{tracks} HR e 0,9\% das \textit{tracks} LR, nenhum dos cinco quadros rende uma leitura de sete caracteres com a CRNN, e a votação não gera resultado. Esses casos contam como erro.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_acuracia_testing_a.pdf}
+    \caption{Por imagem}
+    \label{fig:acuracia-teste-imagem}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_acuracia_testing_b.pdf}
+    \caption{Por \textit{track} (votação entre 5 quadros)}
+    \label{fig:acuracia-teste-track}
+  \end{subfigure}
+  \caption{Acurácia exata no conjunto de teste, por método e resolução, por imagem (a) e por \textit{track} após a votação entre os cinco quadros (b). O GP\_LPR é usado com os pesos pré-treinados na RodoSol-ALPR, sem ajuste fino.}
+  \label{fig:acuracia-teste}
+\end{figure}
+Os motores de OCR de propósito geral ficam muito atrás, com 7,3\% (EasyOCR) e 3,7\% (Tesseract) de acurácia exata em HR e CER acima de 50\%. Eles foram projetados para documentos e para textos de cena maiores, e não para recortes de placa com poucas dezenas de pixels de altura. Nas imagens LR, com cerca de 20 pixels de altura, praticamente não produzem leituras úteis.
+
+O resultado do GP\_LPR mostra até onde vai o reaproveitamento de um modelo especializado treinado em outra base, já que ele é usado com os pesos pré-treinados na RodoSol-ALPR, sem ajuste fino na UFPR-SR-Plates. Em HR, ele fica 13 pontos percentuais abaixo da CRNN, mas em LR seu desempenho desaba. Nas leituras LR do GP\_LPR, o dígito ``1'' responde por 20,3\% dos caracteres produzidos, contra 5,1\% nos textos de referência. Isso indica que, fora da distribuição de seus dados de treino (imagens de praças de pedágio da RodoSol-ALPR), o modelo tende a uma saída degenerada. A CRNN, treinada com imagens LR e HR da própria base, não mostra esse comportamento. No artigo que propõe o GP\_LPR~\cite{liu2024irregular}, em que o modelo é treinado e testado na RodoSol-ALPR, a acurácia exata nas placas de carro é de 96,0\% no padrão antigo e de 99,0\% no Mercosul, bem acima dos 50,3\% obtidos aqui nas imagens HR. Os valores não são diretamente comparáveis, pois as bases diferem, mas a distância ilustra a perda de desempenho entre bases observada por Laroca \textit{et al.}~\cite{laroca2022cross}. A referência mais próxima é o trabalho que introduz a UFPR-SR-Plates~\cite{nascimento2025toward}, no qual o GP\_LPR, ajustado à própria base, acerta 85,2\% das placas na primeira imagem HR de cada sequência do teste. Essa comparação é discutida na Seção~\ref{sec:literatura}.
+
+A Tabela~\ref{tab:mcnemar-testing} traz o teste de McNemar entre a CRNN (método A) e o GP\_LPR (método B), pareado por imagem e por \textit{track}. A coluna $n$ indica o número de amostras comparadas. As colunas seguintes dividem essas amostras entre as que os dois métodos leem corretamente (``Ambos''), as que só a CRNN lê corretamente (``Só A''), as que só o GP\_LPR lê corretamente (``Só B'') e as que nenhum dos dois lê (``Nenhum''). Em HR, por imagem, há 5.415 imagens que só a CRNN lê corretamente e 2.756 que só o GP\_LPR lê corretamente. Essa segunda parcela não é desprezível, pois mostra que os dois modelos erram em imagens diferentes, o que sugere uma complementaridade a ser explorada em trabalhos futuros. Por \textit{track}, que é a referência principal por contar cada veículo uma única vez (Seção~\ref{sec:protocolo}), há 879 \textit{tracks} HR que só a CRNN lê corretamente e 565 que só o GP\_LPR lê corretamente. Mesmo assim, o desequilíbrio entre os pares discordantes é grande, e o valor-$p$ fica abaixo de 0,001 em todas as condições (HR e LR, por imagem e por \textit{track}). A superioridade da CRNN no conjunto de teste é, portanto, estatisticamente significativa, e não fruto da variação amostral.
+
+\input{tabelas/tab_mcnemar_testing}
+Os resultados de teste da CRNN são praticamente iguais aos de validação, com 63,5\% e 27,3\% de acurácia exata por imagem em HR e LR na validação, contra 63,6\% e 27,1\% no teste. Isso indica que selecionar o modelo pela validação não leva a um ajuste excessivo a essa partição.
+
+\section{Comparação com a literatura}
+\label{sec:literatura}
+
+Nascimento \textit{et al.}~\cite{nascimento2025toward} avaliam no mesmo conjunto de teste da UFPR-SR-Plates, com 4.005 \textit{tracks}, o GP\_LPR ajustado à própria base, com hiperparâmetros escolhidos na validação. Os resultados reportados por eles usam apenas a primeira imagem de cada \textit{track}. Para comparar nas mesmas condições, a acurácia da CRNN e do GP\_LPR pré-treinado deste trabalho é recalculada sobre o primeiro quadro de cada \textit{track} do teste, a partir das leituras já obtidas, sem nova inferência. A CRNN acerta 64,0\% das placas na primeira imagem HR e 26,3\% na primeira imagem LR, valores muito próximos dos obtidos com todos os quadros. O GP\_LPR pré-treinado na RodoSol-ALPR acerta 51,7\% e 1,0\%, respectivamente.
+
+Em HR, o GP\_LPR de Nascimento \textit{et al.} alcança 85,2\%, cerca de 21 pontos percentuais acima da CRNN deste trabalho. Isso mostra que um modelo especializado e ajustado à própria base supera com folga a CRNN compacta nas imagens de alta resolução. Também sugere que a diferença entre a CRNN e o GP\_LPR observada na Seção~\ref{sec:resultados-gerais} decorre principalmente da falta de ajuste do GP\_LPR ao domínio, e não de uma vantagem da arquitetura da CRNN. Em LR, a situação se inverte. O GP\_LPR de Nascimento \textit{et al.} acerta apenas 2,2\% das placas na primeira imagem LR, enquanto a CRNN acerta 26,3\%. Uma explicação provável é que a CRNN deste trabalho é treinada com imagens LR e HR, ao passo que o artigo não indica o uso de imagens LR no treino do reconhecedor, cujo foco é a super-resolução. Mesmo com super-resolução e combinação de cinco imagens, o melhor resultado de Nascimento \textit{et al.} em LR é 42,3\%, próximo dos 38,3\% que a CRNN obtém com a votação entre quadros aplicada diretamente às imagens LR, sem super-resolução. Nesse resultado, as leituras das cinco imagens são combinadas por voto majoritário em cada posição, a mesma estratégia da votação entre quadros deste trabalho (Seção~\ref{sec:pos-processamento}), e, entre as três estratégias de combinação avaliadas pelos autores, é a que traz os maiores ganhos.
+
+Essas comparações devem ser lidas com cautela, pois as configurações não são idênticas. Os modelos usam pré-processamentos e dimensões de entrada diferentes, e o artigo não detalha todas as condições de treino do reconhecedor. Além disso, a versão publicada do artigo apresenta, no resumo, valores ligeiramente diferentes dos que constam nas tabelas (por exemplo, 1,7\% em LR no resumo, contra 2,2\% na tabela). Neste trabalho, são usados os valores das tabelas.
+
+\section{Desempenho por \textit{layout}}
+\label{sec:resultados-layout}
+
+A Tabela~\ref{tab:layout-testing} separa os resultados por \textit{layout}. Em HR, a acurácia da CRNN nas placas Mercosul (65,8\%) é 4,3 pontos percentuais maior que nas do padrão antigo (61,5\%). Por \textit{track}, a diferença é de 3,8 pontos em HR (71,1\% contra 67,3\%, com valor-$p$ de 0,01 pelo teste exato de Fisher, descrito na Seção~\ref{sec:metricas-teoria}) e de 6,2 pontos em LR (41,4\% contra 35,2\%, com valor-$p$ inferior a 0,001). O GP\_LPR tem um resultado contrário, com 43,8\% nas placas Mercosul e 56,9\% nas antigas em HR. Após a votação, o GP\_LPR praticamente empata com a CRNN nas placas antigas em HR (67,0\% contra 67,3\%), mas continua bem abaixo nas placas Mercosul (55,8\% contra 71,1\%). Essa diferença não se explica por um desbalanceamento dos dados de treino do GP\_LPR, pois a RodoSol-ALPR tem a mesma quantidade de placas dos dois padrões~\cite{laroca2022cross}. A análise dos erros aponta para a confusão do quinto caractere, que é dígito no padrão antigo e letra no Mercosul. Nas placas Mercosul em HR, 9,0\% das imagens são lidas corretamente em todas as posições, exceto na quinta, e em 6,1\% essa posição é lida como dígito, isto é, a placa é lida como se fosse do padrão antigo. Somente esses erros respondem por cerca de 9 dos 13,1 pontos de diferença entre os dois padrões. Como a leitura resultante tem formato válido, a correção heurística da Seção~\ref{sec:pos-processamento} não a corrige. Na CRNN, que é treinada com os dois padrões da própria base, apenas 4,2\% das leituras erradas de sete caracteres nas placas Mercosul envolvem a quinta posição, contra 45,8\% no GP\_LPR. Uma hipótese complementar, não verificada neste trabalho, é que o aspecto das placas Mercosul na UFPR-SR-Plates, com outra câmera, outra distância e outra iluminação, se afaste mais do visto no treino do que o das placas antigas. EasyOCR e Tesseract também são melhores nas placas antigas, ainda que com valores baixos.
+
+\input{tabelas/tab_layout_testing}
+\section{Validação de formato e correção heurística}
+\label{sec:resultados-correcao}
+
+A Tabela~\ref{tab:correcao-testing} mostra a fração de leituras com formato válido e o efeito da correção heurística letra$\leftrightarrow$dígito descrita na Seção~\ref{sec:pos-processamento}. Para a CRNN e o GP\_LPR, a correção não muda a acurácia (variação de no máximo 0,03 ponto percentual). O motivo é que a maior parte das leituras desses modelos já obedece a um dos formatos (94,4\% e 95,7\% em HR, respectivamente). Os modelos já incorporam a estrutura das placas, e seus erros são, em geral, trocas entre caracteres da mesma classe ou trocas que levam a leitura ao outro formato válido, como a confusão do quinto caractere do GP\_LPR nas placas Mercosul (Seção~\ref{sec:resultados-layout}). Nos dois casos, a leitura errada tem formato válido, e a heurística não tem como corrigi-la. Para EasyOCR e Tesseract, cujas leituras raramente têm formato válido, a correção traz ganhos de 1,5 a 3,8 pontos percentuais em HR, o que não muda a conclusão de que esses motores são inadequados para a tarefa.
+
+\input{tabelas/tab_correcao_testing}
+Para os modelos especializados, portanto, a expressão regular serve mais como validação, sinalizando leituras implausíveis para revisão, do que como correção.
+
+\section{Análise de erros da CRNN}
+\label{sec:resultados-erros}
+
+Das 21.889 leituras erradas da CRNN no teste (LR e HR), 84,9\% têm sete caracteres e formato válido, e 15,0\% têm comprimento diferente de sete. Leituras de sete caracteres com formato inválido são raras (menos de 0,1\%). A Tabela~\ref{tab:confusoes-crnn} lista as substituições mais frequentes. Predominam as confusões entre caracteres visualmente parecidos, nos dois sentidos, como M e H, 6 e 8, O e Q, D e B, V e Y. As dez substituições mais frequentes somam apenas 16,5\% do total. Os erros, portanto, se espalham por muitos pares de caracteres, sem um par dominante que justifique uma regra de correção específica.
+
+\input{tabelas/tab_confusoes_crnn_testing}
+\section{Variabilidade entre sementes}
+\label{sec:sementes}
+
+Para estimar a variabilidade do treinamento, a CRNN é treinada novamente com duas outras sementes aleatórias (7 e 123), com o mesmo comando e o mesmo critério de seleção pela validação. Conforme a metodologia da Seção~\ref{sec:protocolo}, essas sementes são avaliadas no teste apenas para medir a variabilidade, e o modelo principal continua sendo o da semente 42. A Tabela~\ref{tab:sementes} mostra os resultados.
+
+\input{tabelas/tab_sementes}
+No teste, a acurácia exata por imagem é de 61,9\% $\pm$ 1,7 em HR e de 26,0\% $\pm$ 1,3 em LR (média $\pm$ desvio-padrão das três sementes). A semente 42 é a melhor das três, tanto na validação quanto no teste. Assim, os valores da Tabela~\ref{tab:resultados-testing} ficam cerca de 1,7 ponto percentual acima da média em HR e devem ser lidos como um resultado favorável, e não típico. Mesmo a pior semente (123) supera o GP\_LPR em cerca de 10 pontos percentuais em HR por imagem (60,3\% contra 50,3\%) e em cerca de 5 pontos após a votação (66,5\% contra 61,4\%). A conclusão da Seção~\ref{sec:resultados-gerais}, portanto, não depende da semente escolhida. Na semente 123, o treinamento alcança o limite de 60 épocas, com a melhor época na 57, de modo que seu resultado pode estar ligeiramente subestimado. Com apenas três execuções, porém, o desvio-padrão é só uma estimativa grosseira da variabilidade dentre as sementes testadas.
+
+\section{Rejeição por confiança}
+\label{sec:rejeicao}
+
+Em uma aplicação real, o sistema pode recusar as leituras incertas e encaminhá-las para conferência manual. Para avaliar essa possibilidade, cada leitura da CRNN recebe uma confiança, definida como a média, sobre os caracteres emitidos, da probabilidade máxima da saída \textit{softmax} no passo em que cada caractere é emitido. A confiança de uma \textit{track} é a média das confianças de seus quadros. Uma leitura é aceita quando sua confiança é maior ou igual a um limiar. A cobertura é a fração de leituras aceitas, e a cobertura-alvo é a fração que se deseja aceitar. Para cada cobertura-alvo (100\%, 95\%, 90\%, 80\%, 70\% e 50\%), o limiar é calculado apenas na validação, como o valor de confiança que aceita essa fração das leituras de validação, e é aplicado ao teste sem alteração.
+
+A Figura~\ref{fig:rejeicao} mostra a acurácia exata das leituras aceitas em função da fração de leituras aceitas. O eixo horizontal representa a fração de leituras aceitas, que diminui da esquerda para a direita à medida que o limiar aumenta, e o eixo vertical, a acurácia exata entre as leituras aceitas. A Tabela~\ref{tab:rejeicao} resume alguns pontos de operação. As coberturas obtidas no teste ficam próximas das coberturas-alvo (diferença máxima de 3 pontos percentuais), o que indica que os limiares escolhidos na validação se transferem bem para o teste. Em HR, ao adotar como limiar de aceite uma confiança de cerca de 0,95, são aceitas 81\% das imagens, e a acurácia entre elas sobe de 63,6\% para 71,2\%. Com um limiar de cerca de 0,99, são aceitas 51\% das imagens, com acurácia de 80,4\%. Por \textit{track} em HR, após a votação entre quadros, limiares de cerca de 0,95 e 0,98 aceitam 81\% e 53\% das \textit{tracks}, com acurácias de 77,5\% e 85,5\%, respectivamente.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_rejeicao_a.pdf}
+    \caption{Por imagem}
+    \label{fig:rejeicao-imagem}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_rejeicao_b.pdf}
+    \caption{Por \textit{track} (votação)}
+    \label{fig:rejeicao-track}
+  \end{subfigure}
+  \caption{Acurácia exata da CRNN no conjunto de teste entre as leituras aceitas, em função da fração de leituras aceitas (ordenadas da maior para a menor confiança), por imagem (a) e por \textit{track} após a votação (b). Coberturas abaixo de 5\% são omitidas, pois restam poucas leituras e a curva oscila.}
+  \label{fig:rejeicao}
+\end{figure}
+\input{tabelas/tab_rejeicao}
+Os ganhos, no entanto, são moderados. Mesmo rejeitando metade das leituras, cerca de 20\% das imagens HR aceitas continuam erradas, e em LR a acurácia das imagens aceitas não passa de 45\%. Isso é coerente com a análise de erros da Seção~\ref{sec:resultados-erros}, segundo a qual a maioria dos erros são trocas entre caracteres parecidos em leituras de formato válido. Muitas dessas leituras erradas têm confiança alta: em HR, 64,2\% delas têm confiança de pelo menos 0,95 e 27,6\%, de pelo menos 0,99. A confiança, tal como definida aqui, ajuda a priorizar a revisão manual, mas não basta para garantir uma taxa de erro baixa entre as leituras aceitas.
+
+\section{Tempo de inferência}
+\label{sec:resultados-tempo}
+
+A Tabela~\ref{tab:tempo} mostra o tempo de reconhecimento por imagem, medido em uma execução dedicada, sem outros processos concorrentes. Para cada método, ela traz o tempo médio, o percentil 95 (o tempo abaixo do qual ficam 95\% das medições, que indica o comportamento nos casos mais lentos) e a vazão em imagens por segundo. A CRNN é o método mais rápido, com 1,23~ms por imagem, cerca de três vezes mais rápida que o GP\_LPR (3,64~ms). Na CRNN, o percentil 95 (1,28 ms) é praticamente igual à média, o que indica um tempo quase constante entre as imagens. No EasyOCR, ele chega a quase o dobro da média (11,58 ms contra 5,93 ms), de modo que algumas imagens demoram bem mais que o típico, o que é relevante em uma aplicação em tempo real, na qual os casos mais lentos limitam o ritmo de processamento. O Tesseract, executado em CPU, leva cerca de 81~ms por imagem. Como uma \textit{track} completa tem dez imagens, a CRNN processa uma \textit{track} em cerca de 12~ms. As medições usam \textit{batch} unitário e incluem a leitura do arquivo e o pré-processamento. Com processamento em lote, o tempo médio por imagem seria menor. Esses tempos não incluem a detecção da placa e são medidos em uma GPU de computador de mesa. O desempenho em equipamentos embarcados, comuns em câmeras de fiscalização, não é avaliado.
+
+\input{tabelas/tab_tempo}
+\section{Limitações}
+\label{sec:limitacoes}
+
+A principal limitação do trabalho é a ausência da etapa de detecção. O sistema parte do recorte da placa e, como a base disponível contém apenas recortes, não é possível treinar nem avaliar um detector em imagens completas da cena.
+
+Além disso, a UFPR-SR-Plates foi capturada por uma única câmera, em um único local, e o desempenho com outras câmeras, ângulos e condições de iluminação não é avaliado. A baixa resolução também continua sendo um obstáculo. Mesmo o melhor método lê corretamente apenas 27,1\% das imagens LR isoladas e 38,3\% das \textit{tracks} LR, o que limita o uso do sistema com veículos distantes da câmera.
+
+Quanto à comparação, o GP\_LPR é usado sem ajuste fino, enquanto a CRNN é treinada na própria base. A comparação mede, portanto, o ganho de treinar no domínio de aplicação, e não a superioridade intrínseca de uma arquitetura sobre a outra. De fato, o GP\_LPR ajustado à base por Nascimento \textit{et al.}~\cite{nascimento2025toward} supera a CRNN em alta resolução (Seção~\ref{sec:literatura}). Os hiperparâmetros da CRNN, por sua vez, são definidos a partir da arquitetura original (Seção~\ref{sec:crnn}) e não por uma busca sistemática na validação, de modo que uma configuração mais adequada pode existir. Por fim, a variabilidade do treinamento é estimada com apenas três sementes aleatórias (Seção~\ref{sec:sementes}). O modelo principal é o melhor das três, e a média das três sementes é cerca de 1,7 ponto percentual menor em HR.

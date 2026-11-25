@@ -1,0 +1,19 @@
+split=validation; layouts=both; 20290 imagens; 2029 tracks; dispositivo=cuda
+[easyocr] 2000/20290 (10s)
+[easyocr] 4000/20290 (22s)
+[easyocr] 6000/20290 (33s)
+[easyocr] 8000/20290 (46s)
+[easyocr] 10000/20290 (59s)
+[easyocr] 12000/20290 (71s)
+[easyocr] 14000/20290 (84s)
+[easyocr] 16000/20290 (98s)
+[easyocr] 18000/20290 (114s)
+[easyocr] 20000/20290 (129s)
+[easyocr] 20290/20290 (131s)
+  easyocr imagem all: exato 3.01% CER 75.90% caract. 16.71% t=6.433 ms
+  easyocr imagem hr : exato 6.02% CER 53.00% caract. 33.02% t=8.198 ms
+  easyocr imagem lr : exato 0.00% CER 98.79% caract. 0.40% t=4.669 ms
+  easyocr track  all: exato 5.30% CER 76.49% caract. 22.46% 
+  easyocr track  hr : exato 10.60% CER 53.16% caract. 44.77% 
+  easyocr track  lr : exato 0.00% CER 99.82% caract. 0.15% 
+Resumo: ./outputs/eval/validation_summary_easyocr.csv

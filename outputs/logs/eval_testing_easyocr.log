@@ -1,0 +1,29 @@
+split=testing; layouts=both; 40050 imagens; 4005 tracks; dispositivo=cuda
+[easyocr] 2000/40050 (11s)
+[easyocr] 4000/40050 (21s)
+[easyocr] 6000/40050 (33s)
+[easyocr] 8000/40050 (45s)
+[easyocr] 10000/40050 (57s)
+[easyocr] 12000/40050 (69s)
+[easyocr] 14000/40050 (81s)
+[easyocr] 16000/40050 (94s)
+[easyocr] 18000/40050 (107s)
+[easyocr] 20000/40050 (120s)
+[easyocr] 22000/40050 (133s)
+[easyocr] 24000/40050 (146s)
+[easyocr] 26000/40050 (159s)
+[easyocr] 28000/40050 (172s)
+[easyocr] 30000/40050 (185s)
+[easyocr] 32000/40050 (200s)
+[easyocr] 34000/40050 (214s)
+[easyocr] 36000/40050 (229s)
+[easyocr] 38000/40050 (245s)
+[easyocr] 40000/40050 (260s)
+[easyocr] 40050/40050 (260s)
+  easyocr imagem all: exato 3.65% CER 75.17% caract. 17.61% t=6.473 ms
+  easyocr imagem hr : exato 7.30% CER 51.61% caract. 34.80% t=8.229 ms
+  easyocr imagem lr : exato 0.00% CER 98.72% caract. 0.41% t=4.716 ms
+  easyocr track  all: exato 5.94% CER 76.13% caract. 22.88% 
+  easyocr track  hr : exato 11.89% CER 52.51% caract. 45.51% 
+  easyocr track  lr : exato 0.00% CER 99.75% caract. 0.25% 
+Resumo: ./outputs/eval/testing_summary_easyocr.csv

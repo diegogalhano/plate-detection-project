@@ -1,0 +1,16 @@
+% Gerado por scripts/make_report.py — não editar à mão.
+\begin{table}[htbp]
+\centering
+\caption{Tempo de reconhecimento por imagem (leitura do arquivo, pré-processamento e inferência; \textit{batch} unitário), medido em 1.000 imagens da validação. Percentil 95: tempo abaixo do qual ficam 95\% das medições. O Tesseract é executado na CPU, e os demais métodos, na GPU NVIDIA RTX 3060 de 12~GB.}
+\label{tab:tempo}
+\begin{tabular}{lrrr}
+\toprule
+Método & Médio (ms) & Percentil 95 (ms) & Imagens/s \\
+\midrule
+CRNN (proposta) & 1,23 & 1,28 & 816 \\
+GP\_LPR (pré-treinado) & 3,64 & 3,96 & 275 \\
+EasyOCR & 5,93 & 11,58 & 169 \\
+Tesseract & 80,81 & 90,30 & 12 \\
+\bottomrule
+\end{tabular}
+\end{table}

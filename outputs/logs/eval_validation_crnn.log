@@ -1,0 +1,20 @@
+split=validation; layouts=both; 20290 imagens; 2029 tracks; dispositivo=cuda
+[crnn] checkpoint: {'charset': '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'input_height': 32, 'input_width': 128, 'epoch': 48, 'validation_ctc_loss': 0.8828745560671908, 'validation_exact_accuracy': 0.45377033021192703, 'selected_by': 'accuracy', 'seed': 42, 'layouts': ['mercosur', 'brazilian']}
+[crnn] 2000/20290 (2s)
+[crnn] 4000/20290 (5s)
+[crnn] 6000/20290 (7s)
+[crnn] 8000/20290 (10s)
+[crnn] 10000/20290 (12s)
+[crnn] 12000/20290 (15s)
+[crnn] 14000/20290 (17s)
+[crnn] 16000/20290 (19s)
+[crnn] 18000/20290 (22s)
+[crnn] 20000/20290 (24s)
+[crnn] 20290/20290 (25s)
+  crnn imagem all: exato 45.38% CER 14.41% caract. 82.80% t=1.201 ms
+  crnn imagem hr : exato 63.46% CER 6.70% caract. 90.53% t=1.223 ms
+  crnn imagem lr : exato 27.29% CER 22.12% caract. 75.08% t=1.180 ms
+  crnn track  all: exato 53.79% CER 12.16% caract. 87.83% 
+  crnn track  hr : exato 68.95% CER 7.18% caract. 92.81% 
+  crnn track  lr : exato 38.64% CER 17.14% caract. 82.86% 
+Resumo: ./outputs/eval/validation_summary_crnn.csv

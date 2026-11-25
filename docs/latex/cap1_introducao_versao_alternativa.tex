@@ -1,0 +1,47 @@
+% Capítulo 1 — Introdução
+
+\chapter{Introdução}
+\label{cap:introducao}
+\thispagestyle{empty}
+
+\label{sec:motivacao}
+
+O reconhecimento automático de placas veiculares (\textit{Automatic License Plate Recognition}, ALPR) consiste em extrair, a partir de imagens, a sequência de caracteres da placa de um veículo. Esses sistemas são usados na fiscalização de trânsito, na cobrança automática de pedágio, no controle de acesso a estacionamentos e condomínios e na localização de veículos roubados. Como funcionam sem intervenção humana e processam um grande volume de imagens, precisam produzir leituras confiáveis em pouco tempo.
+
+No Brasil, esta tarefa tem uma particularidade, pois há dois padrões de placas vigentes na frota. O padrão Mercosul, de fundo branco e caracteres no formato LLLNLNN (L: letra; N: dígito), é obrigatório no primeiro emplacamento de veículos novos. Já as placas do padrão anterior, de fundo cinza e formato LLLNNNN, continuam em circulação até que ocorra uma das situações que obrigam a troca. Nos demais casos, a substituição é voluntária~\cite{contran969}. Por isso, um sistema de reconhecimento voltado à frota brasileira precisa ler corretamente os dois padrões.
+
+O desempenho de um sistema ALPR depende muito das condições de captura. Quando o veículo está longe da câmera, a placa ocupa poucos pixels e os caracteres ficam difíceis de distinguir, até para uma pessoa. A base UFPR-SR-Plates~\cite{nascimento2025toward}, da Universidade Federal do Paraná (UFPR), usada neste trabalho, foi construída justamente para estudar esse problema. Nela, cada veículo aparece em imagens de baixa e de alta resolução, o que permite medir quanto o reconhecimento piora com a distância.
+
+Ao mesmo tempo, há ferramentas de reconhecimento óptico de caracteres (\textit{Optical Character Recognition}, OCR) de propósito geral amplamente disponíveis, como o Tesseract~\cite{smith2007tesseract} e o EasyOCR~\cite{easyocr}, além de modelos especializados em placas pré-treinados em outras bases. Não está claro, porém, se essas soluções prontas atendem às placas brasileiras, sobretudo em baixa resolução, ou se é necessário treinar um modelo com dados do próprio domínio de aplicação.
+
+Diante desse cenário, este trabalho propõe um sistema automatizado para o reconhecimento de placas veiculares brasileiras, nos padrões Mercosul e antigo, baseado em uma rede neural convolucional-recorrente (\textit{Convolutional Recurrent Neural Network}, CRNN) treinada na base UFPR-SR-Plates. O sistema trata da etapa de reconhecimento e recebe como entrada a imagem da placa já recortada. A etapa de detecção, que localiza a placa em uma imagem completa do veículo, não é avaliada, pois as bases de dados disponíveis contêm apenas recortes de placas, como se discute no Capítulo~\ref{cap:proposta}. Também só são consideradas placas de automóveis, com uma única linha de caracteres.
+\label{sec:escopo}
+
+\section{Objetivos}
+\label{sec:objetivos}
+
+O objetivo geral deste trabalho é investigar a eficácia de abordagens baseadas em aprendizado profundo e em reconhecimento óptico de caracteres no reconhecimento de placas veiculares brasileiras nos padrões e resoluções distintos.
+
+Os objetivos específicos são:
+\begin{itemize}
+  \item treinar uma CRNN para o reconhecimento de placas com a base UFPR-SR-Plates~\cite{nascimento2025toward};
+  \item comparar essa rede com dois motores de OCR de propósito geral (Tesseract e EasyOCR) e com um modelo especializado pré-treinado, o GP\_LPR (\textit{Global Perception License Plate Recognition})~\cite{liu2024irregular}, aplicando os quatro métodos às mesmas imagens e calculando as mesmas métricas;
+  \item quantificar o efeito da resolução da imagem (baixa e alta) e do \textit{layout} da placa (Mercosul e antigo) sobre o desempenho;
+  \item avaliar duas técnicas de pós-processamento, a votação por posição entre as leituras de vários quadros de um mesmo veículo e a validação e correção da leitura com base no formato da placa;
+  \item medir o tempo de inferência de cada método.
+\end{itemize}
+
+\section{Contribuições}
+\label{sec:contribuicoes}
+
+As principais contribuições deste trabalho são:
+\begin{itemize}
+  \item uma avaliação comparativa de quatro métodos para reconhecimento de placas usando a base UFPR-SR-Plates, com resultados separados por resolução e por \textit{layout}, por imagem e por sequência de quadros;
+  \item uma metodologia de avaliação rigorosa e replicável, com código de treinamento e de avaliação versionado, configuração de cada método registrada antes da avaliação no conjunto de teste e teste de significância estatística;
+  \item uma análise do efeito da votação entre múltiplos quadros, da validação de formato e da rejeição por confiança, que mostra em quais condições cada técnica ajuda.
+\end{itemize}
+
+\section{Organização do documento}
+\label{sec:organizacao}
+
+O restante do documento está organizado da seguinte forma. O Capítulo~\ref{cap:fundamentacao} apresenta os fundamentos teóricos do sistema proposto, que incluem os sistemas ALPR, os padrões de placas brasileiras, o processamento digital de imagens, o reconhecimento óptico de caracteres, as redes neurais utilizadas e as métricas de avaliação, além dos trabalhos relacionados. O Capítulo~\ref{cap:proposta} descreve o sistema proposto, a base de dados, os métodos comparados e a metodologia de treinamento e de avaliação. O Capítulo~\ref{cap:resultados} apresenta e discute os resultados e as limitações do trabalho. Por fim, o Capítulo~\ref{cap:conclusao} apresenta as conclusões e as sugestões de trabalhos futuros.

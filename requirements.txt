@@ -1,0 +1,13 @@
+# Dependências diretas, versões da .venv usada nos experimentos (Python 3.14; regenerado em 07/11/2026).
+# PyTorch com CUDA 13.0 deve ser instalado antes, pelo índice oficial:
+#   pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu130
+torch==2.14.1
+torchvision==0.29.1
+opencv-python==5.0.0.93
+numpy==2.5.4
+pandas==3.1.1
+matplotlib==3.11.2
+scipy==1.18.1
+pillow==12.3.0
+easyocr==1.7.2
+pytesseract==0.3.13

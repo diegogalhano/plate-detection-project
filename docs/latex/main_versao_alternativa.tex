@@ -1,0 +1,222 @@
+%
+% TCC — Diego Monteiro Galhano dos Santos (Engenharia de Telecomunicações, UFF)
+% Baseado no "Modelo para Trabalho de Conclusão de Curso" do Grupo PET-Tele/UFF,
+% versão A2021M12D28 (www.telecom.uff.br/pet). Alterações em relação ao modelo:
+%   - codificação UTF-8 (o modelo usa ansinew);
+%   - removidas a "Parte I" (apresentação do modelo) e as notas de autoria
+%     marcadas no modelo com "Corte essa linha";
+%   - capítulos em arquivos separados (\include), como o próprio modelo recomenda;
+%   - referências via BibTeX (referencias.bib) em vez de thebibliography manual;
+%   - pacotes adicionais: booktabs e siunitx (tabelas geradas pelos scripts);
+%   - índice remissivo (opcional segundo o RIUFF) desativado.
+% Compilador no Overleaf: pdfLaTeX.
+%
+\documentclass[12pt,a4paper,oneside]{book}
+
+%%%%%%%%%%%%%%%%%%%% Pacotes (modelo PET-Tele) %%%%%%%%%%%%%%%%%%%%
+\usepackage{indentfirst}
+\usepackage[brazilian]{babel}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{subcaption}  % subfiguras (a)/(b) nas Figs. 3.4, 4.1 e 4.2
+\usepackage{multirow}
+\usepackage{comment}
+\usepackage{xcolor}
+\usepackage{xurl}
+%%%%%%%%%%%%%%%%%%%% Pacotes adicionais %%%%%%%%%%%%%%%%%%%%
+\usepackage{booktabs}  % tabelas geradas por scripts/make_report.py
+\usepackage[group-separator={.},group-minimum-digits=4,output-decimal-marker={,}]{siunitx}  % \num{10000} -> 10.000
+\usepackage{hyperref}  % deve ser o último
+
+%%%%%%%%%%%%%%%%%%%% Formatação da página (modelo PET-Tele) %%%%%%%%%%%%%%%%%%%%
+\setlength{\hoffset}{-1in}
+\setlength{\oddsidemargin}{3.0cm}
+\setlength{\textwidth}{160mm}
+\setlength{\parindent}{1.25cm}
+\setlength{\voffset}{-1in}
+\addtolength{\voffset}{2.0cm}
+\setlength{\topmargin}{0.0cm}
+\setlength{\headheight}{5mm}
+\setlength{\headsep}{5mm}
+\setlength{\textheight}{247mm}
+\linespread{1.3}
+\pagestyle{myheadings}
+\hyphenation{tra-ba-lho cur-so En-ge-nhei-ro}
+
+%%%%%%%%%%%%%%%%%%%% Dados do trabalho %%%%%%%%%%%%%%%%%%%%
+\newcommand{\Autor}{Diego Monteiro Galhano dos Santos}
+\newcommand{\Titulo}{Sistema de reconhecimento automático de placas veiculares no padrão Mercosul baseado em visão computacional e aprendizado de máquina}
+\newcommand{\Orientador}{Prof.\textsuperscript{a} Dr.\textsuperscript{a} Dianne Scherly Varela de Medeiros}
+\newcommand{\Ano}{2026}
+
+\begin{document}
+
+%%%%%%%%%%%%%%%%%%%% Capa %%%%%%%%%%%%%%%%%%%%
+\pagenumbering{gobble}
+\begin{titlepage}
+  \begin{center}
+    \Large{\textsc{Universidade Federal Fluminense} \\
+           \textsc{Escola de Engenharia} \\
+           \textsc{Curso de Graduação em Engenharia de Telecomunicações}}
+    \par\vfill
+    \LARGE{\Autor}
+    \par\vfill
+    \LARGE{\Titulo}
+    \par\vfill
+    \Large{Niterói -- RJ\\ \Ano}
+  \end{center}
+\end{titlepage}
+
+%%%%%%%%%%%%%%%%%%%% Folha de rosto %%%%%%%%%%%%%%%%%%%%
+\begin{center}
+\Autor
+
+\vfill
+
+\Titulo
+
+\vspace{3.0cm}
+
+\begin{flushright}
+\begin{minipage}{0.55\textwidth}
+Trabalho de Conclusão de Curso
+apresentado ao Curso de Graduação em Engenharia de Telecomunicações
+da Universidade Federal Fluminense,
+como requisito parcial para obtenção
+do Grau de Engenheiro de Telecomunicações.
+\end{minipage}
+\end{flushright}
+
+\vspace{3.0cm}
+
+Orientadora: \Orientador
+
+\vfill
+
+Niterói -- RJ
+
+\Ano
+\end{center}
+\pagebreak
+
+\pagenumbering{roman}
+\setcounter{page}{2}
+
+%%%%%%%%%%%%%%%%%%%% Ficha catalográfica (fornecida pela Biblioteca) %%%%%%%%%%%%%%%%%%%%
+\vspace*{\fill}
+\begin{figure}[!ht]
+  \centering
+  % \includegraphics[width=0.7\textwidth]{FichaCatalografica.jpg}
+  \framebox{\begin{minipage}{0.7\textwidth}\centering
+    Ficha catalográfica a ser fornecida pela Biblioteca.
+  \end{minipage}}
+\end{figure}
+\vspace*{\fill}
+\clearpage
+
+%%%%%%%%%%%%%%%%%%%% Folha de aprovação %%%%%%%%%%%%%%%%%%%%
+\begin{center}
+\Autor
+
+\vspace{1.0cm}
+
+\Titulo
+
+\vspace{1.0cm}
+
+\begin{flushright}
+\begin{minipage}{0.55\textwidth}
+Trabalho de Conclusão de Curso
+apresentado ao Curso de Graduação em Engenharia de Telecomunicações
+da Universidade Federal Fluminense,
+como requisito parcial para obtenção
+do Grau de Engenheiro de Telecomunicações.
+\end{minipage}
+\end{flushright}
+
+\vfill
+\begin{flushleft}
+Aprovada em 3 de dezembro de \Ano.
+\end{flushleft}
+\vfill
+
+BANCA EXAMINADORA
+
+\vfill
+\hrulefill \\
+\Orientador{} -- Orientadora\\
+Universidade Federal Fluminense -- UFF
+\vfill
+\hrulefill \\
+Prof.\textsuperscript{a} Dr.\textsuperscript{a} Natalia Castro Fernandes\\
+Universidade Federal Fluminense -- UFF
+\vfill
+\hrulefill \\
+Prof. Dr. Nicollas Rodrigues de Oliveira\\
+Universidade Federal Fluminense -- UFF
+\vfill
+
+Niterói -- RJ
+
+\Ano
+\end{center}
+\pagebreak
+
+%%%%%%%%%%%%%%%%%%%% Resumo / Abstract (escrever por último) %%%%%%%%%%%%%%%%%%%%
+\chapter*{Resumo}
+\addcontentsline{toc}{chapter}{Resumo}
+\thispagestyle{myheadings}
+O reconhecimento automático de placas veiculares é usado na fiscalização de trânsito, na cobrança de pedágio e no controle de acesso, e precisa produzir leituras confiáveis sem intervenção humana. No Brasil, a tarefa é dificultada pela convivência de dois padrões de placa, o Mercosul e o antigo, e pela baixa resolução das placas de veículos distantes da câmera. Ferramentas prontas de reconhecimento óptico de caracteres (\textit{Optical Character Recognition}, OCR) estão amplamente disponíveis, mas não está claro se atendem a esse cenário. Este trabalho propõe um sistema para reconhecimento automático dos caracteres de placas brasileiras dos dois padrões, a partir do recorte da placa, baseado em uma rede neural convolucional-recorrente (\textit{Convolutional Recurrent Neural Network}, CRNN) com cerca de 1,3 milhão de parâmetros, treinada com a função de custo de classificação temporal conexionista (\textit{Connectionist Temporal Classification}, CTC). A rede é treinada na base pública UFPR-SR-Plates, que contém \num{10000} sequências de imagens de placas em baixa (\textit{low resolution}, LR) e alta (\textit{high resolution}, HR) resoluções. A CRNN é comparada com dois motores de OCR de propósito geral, o Tesseract e o EasyOCR, e com o GP\_LPR (\textit{Global Perception License Plate Recognition}), um modelo especializado em placas, pré-treinado em outra base e usado sem ajuste fino. Os quatro métodos são avaliados nas mesmas imagens do conjunto de teste, com \num{4005} sequências, por imagem e por sequência. A CRNN apresenta o melhor desempenho em todas as condições. Em HR, obtém 63,6\% de acurácia exata por imagem e taxa de erro de caracteres de 6,5\%, contra 50,3\% e 11,8\% do GP\_LPR. Em LR, alcança 27,1\% de acurácia, enquanto o GP\_LPR fica abaixo de 1\% e os motores genéricos não leem nenhuma placa corretamente. A votação por posição entre os cinco quadros de cada sequência eleva a acurácia da CRNN para 69,2\% em HR e 38,3\% em LR. A correção heurística de letras e dígitos baseada no formato da placa beneficia apenas os motores genéricos. A CRNN também é o método mais rápido, com 1,23~ms por imagem em GPU (\textit{Graphics Processing Unit}). Os resultados indicam que treinar um modelo compacto com dados do próprio domínio supera o uso de soluções prontas, sobretudo em baixa resolução.
+
+\bigskip
+Palavras-chave: Reconhecimento de placas. Mercosul. Visão computacional. Aprendizado profundo. CRNN.
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\thispagestyle{myheadings}
+Automatic license plate recognition is used in traffic enforcement, toll collection and access control, and must produce reliable readings without human intervention. In Brazil, the task is made harder by the coexistence of two plate layouts, Mercosur and the older one, and by the low resolution of plates of vehicles far from the camera. Off-the-shelf optical character recognition (OCR) tools are widely available, but it is unclear whether they meet this scenario. This work proposes a system for the automatic recognition of the characters of Brazilian license plates of both layouts, starting from the cropped plate image, based on a convolutional recurrent neural network (CRNN) with about 1.3 million parameters, trained with the connectionist temporal classification (CTC) loss. The network is trained on the public UFPR-SR-Plates dataset, which contains 10,000 sequences of low-resolution (LR) and high-resolution (HR) plate images. The CRNN is compared with two general-purpose OCR engines, Tesseract and EasyOCR, and with GP\_LPR (Global Perception License Plate Recognition), a specialized plate recognizer pre-trained on another dataset and used without fine-tuning. The four methods are evaluated on the same test images, with 4,005 sequences, per image and per sequence. The CRNN achieves the best performance in every condition. On HR images, it reaches 63.6\% per-image exact-match accuracy and a 6.5\% character error rate, compared with 50.3\% and 11.8\% for GP\_LPR. On LR images, it reaches 27.1\% accuracy, while GP\_LPR stays below 1\% and the general-purpose engines read no plate correctly. Per-position majority voting over the five frames of each sequence raises the CRNN accuracy to 69.2\% on HR and 38.3\% on LR. A format-based heuristic correction of letters and digits helps only the general-purpose engines. The CRNN is also the fastest method, at 1.23~ms per image on a graphics processing unit (GPU). The results indicate that training a compact model on in-domain data outperforms off-the-shelf solutions, especially at low resolution.
+
+\bigskip
+Keywords: License plate recognition. Mercosur. Computer vision. Deep learning. CRNN.
+
+%%%%%%%%%%%%%%%%%%%% Agradecimentos (facultativo) %%%%%%%%%%%%%%%%%%%%
+\chapter*{Agradecimentos}
+\addcontentsline{toc}{chapter}{Agradecimentos}
+\thispagestyle{myheadings}
+\textcolor{red}{[Espaço reservado para os agradecimentos.]}
+
+%%%%%%%%%%%%%%%%%%%% Listas e sumário %%%%%%%%%%%%%%%%%%%%
+\listoffigures
+\addcontentsline{toc}{chapter}{Lista de Figuras}
+\thispagestyle{myheadings}
+
+\listoftables
+\addcontentsline{toc}{chapter}{Lista de Tabelas}
+\thispagestyle{myheadings}
+
+\tableofcontents
+\thispagestyle{myheadings}
+\clearpage
+
+%%%%%%%%%%%%%%%%%%%% Texto %%%%%%%%%%%%%%%%%%%%
+\pagenumbering{arabic}
+
+\include{cap1_introducao_versao_alternativa}
+\include{cap2_fundamentacao_versao_alternativa}
+\include{cap3_proposta_versao_alternativa}
+\include{cap4_resultados_versao_alternativa}
+\include{cap5_conclusao_versao_alternativa}
+
+%%%%%%%%%%%%%%%%%%%% Referências %%%%%%%%%%%%%%%%%%%%
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{\bibname}
+\bibliographystyle{plain}
+\bibliography{referencias}
+
+\end{document}

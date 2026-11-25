@@ -1,0 +1,19 @@
+split=validation; layouts=both; 20290 imagens; 2029 tracks; dispositivo=cuda
+[gplpr] 2000/20290 (9s)
+[gplpr] 4000/20290 (20s)
+[gplpr] 6000/20290 (33s)
+[gplpr] 8000/20290 (45s)
+[gplpr] 10000/20290 (57s)
+[gplpr] 12000/20290 (70s)
+[gplpr] 14000/20290 (82s)
+[gplpr] 16000/20290 (94s)
+[gplpr] 18000/20290 (106s)
+[gplpr] 20000/20290 (118s)
+[gplpr] 20290/20290 (120s)
+  gplpr imagem all: exato 24.85% CER 41.53% caract. 58.32% t=5.887 ms
+  gplpr imagem hr : exato 49.01% CER 12.10% caract. 87.84% t=5.901 ms
+  gplpr imagem lr : exato 0.70% CER 70.96% caract. 28.80% t=5.872 ms
+  gplpr track  all: exato 30.75% CER 38.29% caract. 61.61% 
+  gplpr track  hr : exato 60.33% CER 8.48% caract. 91.49% 
+  gplpr track  lr : exato 1.18% CER 68.11% caract. 31.72% 
+Resumo: ./outputs/eval/validation_summary_gplpr.csv

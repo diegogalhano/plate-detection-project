@@ -1,0 +1,289 @@
+% Capítulo 2 — Fundamentação teórica
+
+\chapter{Fundamentação teórica}
+\label{cap:fundamentacao}
+\thispagestyle{empty}
+
+Este capítulo reúne os conceitos necessários para acompanhar o trabalho. Ele descreve como se organiza um sistema de reconhecimento de placas, quais são os padrões de placas brasileiras, quais técnicas de processamento de imagens e de reconhecimento de caracteres são empregadas, quais redes neurais compõem o sistema proposto e quais métricas são usadas na avaliação. Ao final, são apresentados os trabalhos relacionados.
+
+\section{Sistemas de reconhecimento automático de placas}
+\label{sec:alpr}
+
+Um sistema ALPR costuma ser organizado em duas etapas principais, a detecção e o reconhecimento~\cite{laroca2018robust}. Na detecção, localiza-se a região da placa em uma imagem do veículo ou da cena. No reconhecimento, o recorte da placa é convertido na sequência de caracteres correspondente. Alguns sistemas acrescentam etapas intermediárias, como detectar o veículo antes da placa, retificar a perspectiva do recorte ou segmentar os caracteres um a um.
+
+As abordagens clássicas de reconhecimento segmentam a placa em caracteres isolados e classificam cada um separadamente, o que torna o sistema sensível a erros de segmentação. As abordagens mais recentes, baseadas em aprendizado profundo, tratam o recorte como um todo e produzem diretamente a sequência de caracteres, sem segmentação explícita~\cite{shi2017crnn}. É o caso do modelo proposto neste trabalho e do GP\_LPR~\cite{liu2024irregular}.
+
+Quando o mesmo veículo aparece em vários quadros de um vídeo, as leituras individuais podem ser combinadas em uma leitura final mais confiável. Essa combinação é explorada, por exemplo, no trabalho que introduz a base UFPR-SR-Plates~\cite{nascimento2025toward}.
+
+\section{Placas veiculares brasileiras}
+\label{sec:placas}
+
+As placas de automóveis brasileiras têm sete caracteres alfanuméricos dispostos em uma linha. A Figura~\ref{fig:placas} mostra os dois padrões em circulação. No padrão antigo, de fundo cinza, os caracteres seguem o formato LLLNNNN, com três letras seguidas de quatro dígitos. No padrão Mercosul, de fundo branco e com uma faixa azul superior que traz a inscrição ``BRASIL'', o formato é LLLNLNN, ou seja, o quinto caractere passa a ser uma letra~\cite{contran969}. Na figura, as letras L e N indicam o tipo de caractere de cada posição, e o quinto caractere, que distingue os dois formatos, aparece destacado.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/fig_placas_padroes.pdf}
+  \caption{Representação esquemática dos dois padrões de placa de automóvel: antigo, de fundo cinza (acima), e Mercosul, de fundo branco com faixa azul superior (abaixo). As letras L e N indicam, em cada posição, letra e dígito, respectivamente; o quinto caractere, destacado, é a diferença entre os formatos. Os caracteres são fictícios e a figura foi elaborada pelo autor, sem uso de imagens reais.}
+  \label{fig:placas}
+\end{figure}
+
+Os padrões de placa são definidos pela legislação de trânsito. O Código de Trânsito Brasileiro (CTB), instituído pela Lei n.º~9.503/1997, determina, em seu art.~115, que os veículos sejam identificados externamente por placas dianteira e traseira, de acordo com as especificações e os modelos estabelecidos pelo Conselho Nacional de Trânsito (CONTRAN)~\cite{brasil1997ctb}. O padrão Mercosul foi adotado no Brasil pela Resolução CONTRAN n.º~729/2018, alterada pela Resolução n.º~741/2018~\cite{contran741}. Atualmente, o tema é regulamentado pela Resolução CONTRAN n.º~969/2022, que consolida as normas sobre placas e trata do sistema de Placas de Identificação de Veículos (PIV), denominação dada pela norma às placas do padrão Mercosul~\cite{contran969}. Essa resolução revogou a Resolução n.º~231/2007, que especificava o padrão antigo, chamado de Placa Nacional Única (PNU), e estabelece, em seus anexos, as especificações técnicas das placas, como dimensões, cores e caracteres, e a regra de conversão entre os dois formatos~\cite{contran969}.
+
+Para os veículos que migram do padrão antigo para o Mercosul, a regulamentação define uma regra de conversão do quinto caractere. Os dígitos 0 a 9 são substituídos, respectivamente, pelas letras A a J. Assim, a placa ABC1234 corresponde a ABC1C34 no padrão Mercosul~\cite{contran741}. A norma atualmente em vigor exige o padrão Mercosul no primeiro emplacamento, e as placas antigas continuam válidas até que ocorra uma das situações que obrigam a troca~\cite{contran969}.
+
+Os dois formatos podem ser descritos por expressões regulares. Para o padrão Mercosul, a expressão é
+\begin{center}
+  \texttt{\^{}[A-Z]\{3\}[0-9][A-Z][0-9]\{2\}\$},
+\end{center}
+e, para o padrão antigo,
+\begin{center}
+  \texttt{\^{}[A-Z]\{3\}[0-9]\{4\}\$}.
+\end{center} Essa restrição estrutural serve para validar leituras e, em princípio, para corrigir confusões entre letras e dígitos visualmente parecidos, como O e 0, I e 1 ou B e 8.
+
+\section{Processamento digital de imagens}
+\label{sec:pdi}
+
+Uma imagem digital monocromática pode ser representada por uma matriz $f(x,y)$, em que cada elemento, chamado pixel, corresponde à intensidade luminosa em uma posição da imagem~\cite{gonzalez2018digital}. Em imagens de 8 bits, a intensidade é um inteiro entre 0 (preto) e 255 (branco). Imagens coloridas no modelo RGB (\textit{Red, Green, Blue}) têm três matrizes, uma por canal de cor.
+
+A conversão para tons de cinza reduz a imagem colorida a um único canal por meio de uma combinação ponderada dos três canais. Uma ponderação usual, adotada pela biblioteca OpenCV\footnote{Disponível em: \url{https://opencv.org}.} usada neste trabalho~\cite{opencvdocs}, é
+\begin{equation}
+  Y = 0{,}299\,R + 0{,}587\,G + 0{,}114\,B,
+  \label{eq:luminancia}
+\end{equation}
+em que $Y$ é a luminância, isto é, a intensidade luminosa percebida, e os pesos refletem a maior sensibilidade do olho humano ao verde. Na leitura de placas, o que distingue os caracteres do fundo é principalmente a diferença de luminância, e não a cor. Por isso, a conversão preserva a informação mais relevante e reduz à terça parte o volume de dados a processar.
+
+\subsection{Fatores que afetam a qualidade da imagem}
+\label{sec:qualidade}
+
+A qualidade de um recorte de placa depende de vários fatores, ilustrados na Figura~\ref{fig:pdi-degradacoes} com uma placa sintética. A Figura~\ref{fig:pdi-degradacoes}(a) mostra a imagem original, e as demais mostram o efeito de cada fator isoladamente.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_pdi_degradacoes.pdf}
+  \caption{Fatores que degradam a imagem de uma placa, aplicados a uma placa sintética com texto fictício: (a) original; (b) baixa resolução; (c) ruído gaussiano aditivo; (d) baixo contraste; (e) brilho elevado. Figura elaborada pelo autor.}
+  \label{fig:pdi-degradacoes}
+\end{figure}
+
+A resolução espacial é o número de pixels usados para representar a cena~\cite{gonzalez2018digital}. Quanto mais distante o veículo, menos pixels a placa ocupa, e os detalhes que distinguem caracteres parecidos, como o traço que separa o O do Q ou o D do 0, deixam de ser representados, como mostra a Figura~\ref{fig:pdi-degradacoes}(b). Essa perda de informação não pode ser recuperada por nenhuma operação posterior sobre a imagem, o que torna a baixa resolução o fator mais crítico para o reconhecimento.
+
+O ruído é uma variação aleatória da intensidade dos pixels causada pelo sensor e pela eletrônica da câmera, especialmente em condições de pouca luz. Um modelo comum é o ruído gaussiano aditivo, em que cada pixel recebe uma perturbação independente com distribuição normal de média zero~\cite{gonzalez2018digital}. A Figura~\ref{fig:pdi-degradacoes}(c) mostra que o ruído torna as bordas dos caracteres irregulares.
+
+O brilho corresponde ao nível médio de intensidade da imagem, e o contraste, à diferença entre as intensidades das regiões claras e escuras. Ambos dependem da iluminação e da exposição da câmera. Uma transformação linear de intensidade~\cite{gonzalez2018digital}, escrita aqui em torno da intensidade média $\mu$, que altera os dois é
+\begin{equation}
+  g(x,y) = \alpha\,\big(f(x,y) - \mu\big) + \mu + \beta,
+  \label{eq:brilho-contraste}
+\end{equation}
+em que $\mu$ é uma intensidade de referência, $\alpha$ controla o contraste e $\beta$, o brilho. Com $\alpha < 1$, os caracteres se aproximam da cor do fundo, como na Figura~\ref{fig:pdi-degradacoes}(d), e com $\beta$ elevado a imagem fica clara demais, como na Figura~\ref{fig:pdi-degradacoes}(e). Transformações desse tipo, aplicadas com parâmetros aleatórios, também são usadas para aumentar a variedade das imagens de treino de uma rede neural, como se discute na Seção~\ref{sec:treinamento-teoria}.
+
+\subsection{Redimensionamento e interpolação}
+\label{sec:interpolacao}
+
+Como os sistemas de reconhecimento baseados em redes neurais exigem entradas de dimensões fixas, os recortes precisam ser redimensionados. Redimensionar envolve calcular a intensidade em posições que não coincidem com os pixels originais, o que se faz por interpolação~\cite{gonzalez2018digital}. Na interpolação por vizinho mais próximo, cada novo pixel recebe o valor do pixel original mais próximo, o que é rápido, mas produz bordas serrilhadas. Na interpolação bilinear, o valor é uma média ponderada dos 4 vizinhos mais próximos (2$\times$2), com pesos que dependem da distância. Na interpolação bicúbica, o valor é estimado a partir de uma vizinhança de 16 pixels (4$\times$4) por polinômios de terceiro grau, o que preserva melhor as bordas e produz resultados mais suaves~\cite{gonzalez2018digital}.
+
+A Figura~\ref{fig:interpolacao} compara os três métodos na ampliação de uma placa sintética de baixa resolução. O vizinho mais próximo (Figura~\ref{fig:interpolacao}(b)) evidencia os blocos de pixels, enquanto a interpolação bilinear (Figura~\ref{fig:interpolacao}(c)) borra as bordas dos caracteres. A bicúbica (Figura~\ref{fig:interpolacao}(d)) fornece o melhor compromisso entre suavidade e nitidez, e por isso é a usada neste trabalho. Nenhum dos métodos, porém, recria detalhes ausentes na imagem original. Para não distorcer os caracteres, é possível preservar a proporção original da imagem no redimensionamento e preencher a área restante com um valor constante.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_interpolacao.pdf}
+  \caption{Placa sintética de 42$\times$14 pixels (a) ampliada seis vezes por interpolação (b) por vizinho mais próximo, (c) bilinear e (d) bicúbica. Figura elaborada pelo autor.}
+  \label{fig:interpolacao}
+\end{figure}
+
+\subsection{Transformação de perspectiva}
+\label{sec:perspectiva}
+
+Quando a placa é fotografada em ângulo, ela aparece na imagem como um quadrilátero, e não como um retângulo. A transformação de perspectiva (ou homografia) é um mapeamento projetivo que leva os quatro cantos desse quadrilátero aos cantos de um retângulo. Em coordenadas homogêneas, ela é descrita por uma matriz $\mathbf{H}$ de dimensão 3$\times$3~\cite{opencvdocs},
+\begin{equation}
+  \begin{bmatrix} x' w \\ y' w \\ w \end{bmatrix} = \mathbf{H} \begin{bmatrix} x \\ y \\ 1 \end{bmatrix},
+  \label{eq:homografia}
+\end{equation}
+em que $(x,y)$ é um ponto da imagem original e $(x',y')$, o ponto correspondente na imagem retificada. A matriz tem oito graus de liberdade e, por isso, fica determinada pelas quatro correspondências entre os cantos. A Figura~\ref{fig:perspectiva} mostra uma placa sintética vista em ângulo, com os cantos marcados, e o resultado da retificação. Essa operação só é possível quando os cantos da placa são conhecidos, como na base utilizada neste trabalho, ou estimados por um detector.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/fig_perspectiva.pdf}
+  \caption{Transformação de perspectiva: (a) placa sintética vista em ângulo, com os quatro cantos marcados; (b) placa retificada. Figura elaborada pelo autor.}
+  \label{fig:perspectiva}
+\end{figure}
+
+\section{Reconhecimento óptico de caracteres}
+\label{sec:ocr}
+
+O reconhecimento óptico de caracteres converte imagens de texto em texto codificado. De forma geral, um sistema de OCR localiza as regiões de texto na imagem, organiza-as em linhas e reconhece os caracteres de cada linha. A etapa de reconhecimento pode ser feita de duas formas, com ou sem segmentação, ilustradas na Figura~\ref{fig:ocr-abordagens}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_ocr_abordagens.pdf}
+  \caption{Abordagens de reconhecimento de uma linha de texto em uma placa sintética: (a) com segmentação, em que cada caractere é isolado e classificado separadamente; (b) sem segmentação, em que um modelo de sequência lê a linha inteira. Figura elaborada pelo autor.}
+  \label{fig:ocr-abordagens}
+\end{figure}
+
+Na abordagem com segmentação (Figura~\ref{fig:ocr-abordagens}(a)), a linha é dividida em regiões que contêm um caractere cada, por exemplo pela análise de componentes conexos (grupos de pixels escuros vizinhos) ou de projeções verticais da imagem binarizada. Cada região é então classificada. Os classificadores clássicos comparam o caractere com modelos de referência (\textit{templates}) por correlação, ou extraem características, como a distribuição de pixels em zonas e os contornos, e as atribuem à classe mais próxima~\cite{gonzalez2018digital}. Classificadores mais recentes usam redes neurais treinadas com exemplos de cada caractere. A limitação dessa abordagem é a dependência da segmentação. Caracteres que se tocam, quebrados ou borrados levam a divisões erradas, e o erro se propaga para a leitura.
+
+Na abordagem sem segmentação (Figura~\ref{fig:ocr-abordagens}(b)), um modelo de sequência lê a linha inteira e produz diretamente a sequência de caracteres, sem decidir explicitamente onde começa e termina cada um. Essa abordagem tornou-se predominante com o aprendizado profundo, pois a rede aprende ao mesmo tempo a localizar e classificar os caracteres, e um erro local não compromete a divisão do restante da linha~\cite{shi2017crnn}. É a abordagem adotada pela CRNN, descrita na Seção~\ref{sec:crnn-teoria}, que usa a função de custo CTC (\textit{Connectionist Temporal Classification}) para resolver o alinhamento entre a imagem e o texto.
+
+O Tesseract~\cite{smith2007tesseract} é um dos motores de OCR de código aberto mais usados. Concebido originalmente para documentos digitalizados, ele analisa os componentes conexos da página, agrupa em linhas de texto e divide as linhas em palavras pelo espaçamento. Na arquitetura clássica, os caracteres são reconhecidos por um classificador que compara características dos contornos com protótipos aprendidos, em duas passagens, a segunda com um classificador adaptado ao documento. As versões a partir da 4, como a usada neste trabalho, acrescentam um reconhecedor de linhas baseado em redes LSTM (\textit{Long Short-Term Memory}). O EasyOCR~\cite{easyocr}, por sua vez, foi pensado para textos em imagens naturais. Ele localiza as regiões de texto com o detector CRAFT (\textit{Character Region Awareness for Text Detection})~\cite{baek2019craft} e as reconhece com uma rede que combina camadas convolucionais e LSTM bidirecionais, na mesma linha da CRNN.
+
+Esses motores são de propósito geral, isto é, não incorporam conhecimento sobre o formato das placas nem foram treinados especificamente com imagens de placas de baixa resolução. Por isso, entram neste trabalho como referências de comparação.
+
+\section{Redes neurais}
+\label{sec:redes-neurais}
+
+Esta seção apresenta os conceitos básicos de redes neurais e os tipos de rede que compõem o modelo proposto. As redes convolucionais extraem características visuais da imagem, as redes recorrentes modelam a sequência de caracteres, e a arquitetura CRNN combina as duas em um único modelo.
+
+Uma rede neural artificial é composta por unidades simples de processamento, os neurônios, organizados em camadas~\cite{bochie2020aprendizado,goodfellow2016deep}. Cada neurônio calcula uma soma ponderada de suas entradas, acrescida de um termo de polarização (\textit{bias}), e aplica ao resultado uma função de ativação não linear. Para uma camada inteira, a saída é dada por~\cite{goodfellow2016deep}
+\begin{equation}
+  \mathbf{h}_i = \phi\big(\mathbf{W}_i\,\mathbf{h}_{i-1} + \mathbf{b}_i\big),
+  \label{eq:camada}
+\end{equation}
+em que $\mathbf{h}_{i-1}$ é a saída da camada anterior, $\mathbf{W}_i$ é a matriz de pesos, $\mathbf{b}_i$ é o vetor de polarização e $\phi$ é a função de ativação. A não linearidade é essencial, pois uma composição de camadas lineares equivale a uma única camada linear e não seria capaz de representar relações complexas~\cite{bochie2020aprendizado}. Entre as funções de ativação, a mais usada nas camadas internas é a ReLU (\textit{Rectified Linear Unit}), definida por $\mathrm{ReLU}(z) = \max(0, z)$. Na camada de saída de um classificador, usa-se a função \textit{softmax}, que transforma um vetor de valores reais $\mathbf{z}$ em uma distribuição de probabilidade sobre as $K$ classes~\cite{goodfellow2016deep},
+\begin{equation}
+  \mathrm{softmax}(\mathbf{z})_k = \frac{e^{z_k}}{\sum_{j=1}^{K} e^{z_j}}, \qquad k = 1, \dots, K.
+  \label{eq:softmax}
+\end{equation}
+
+Os pesos e as polarizações são os parâmetros da rede, ajustados durante o treinamento. Já os hiperparâmetros são os atributos definidos antes do treinamento e que não mudam durante ele~\cite{vieira2022classificador}, como o número de camadas, o número de neurônios ou de filtros em cada camada, a taxa de aprendizado e o tamanho do lote de exemplos. As redes com várias camadas internas são chamadas de redes profundas. Nelas, as primeiras camadas identificam características simples, e as seguintes combinam essas características em padrões mais complexos~\cite{bochie2020aprendizado}.
+
+\subsection{Redes neurais convolucionais}
+\label{sec:cnn}
+
+Em uma rede totalmente conectada, cada neurônio se conecta a todas as entradas da camada anterior. Para imagens, isso exige um número muito grande de pesos e ignora a estrutura espacial dos dados. As redes neurais convolucionais (\textit{Convolutional Neural Networks}, CNNs) contornam esse problema com duas ideias~\cite{lecun1998gradient,goodfellow2016deep,bochie2020aprendizado}. A primeira é a conectividade local, em que cada neurônio recebe apenas uma pequena vizinhança da entrada. A segunda é o compartilhamento de pesos, em que o mesmo conjunto de pesos, chamado filtro ou núcleo, é aplicado em todas as posições da imagem. Assim, um filtro que aprende a detectar uma borda vertical a detecta em qualquer parte da imagem, com poucos parâmetros.
+
+Em uma camada convolucional, cada filtro percorre a entrada e gera um mapa de características. Para uma entrada de um canal $X$ e um filtro $K$ de dimensões $m \times n$, a saída na posição $(i,j)$ é dada por~\cite{goodfellow2016deep}
+\begin{equation}
+  S(i,j) = \sum_{u=0}^{m-1}\sum_{v=0}^{n-1} X(i+u,\, j+v)\, K(u,v) + b,
+  \label{eq:convolucao}
+\end{equation}
+em que $b$ é o termo de polarização. A Figura~\ref{fig:convolucao}(a) mostra um exemplo numérico. O valor de $S(0,0)$ é a soma dos produtos entre os elementos da região destacada da entrada e os elementos correspondentes do filtro, e os demais valores são obtidos deslocando o filtro sobre a entrada. O filtro do exemplo responde a variações horizontais de intensidade, isto é, a bordas verticais. Na prática, cada camada processa vários canais de entrada e aplica vários filtros, gerando um mapa de saída por filtro. Para manter as dimensões espaciais, costuma-se completar a borda da entrada com zeros (\textit{zero padding}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_convolucao_pooling.pdf}
+  \caption{Operações de uma rede convolucional: (a) convolução de uma entrada 5$\times$5 com um filtro 3$\times$3, em que a região destacada da entrada gera o elemento destacado da saída; (b) subamostragem por máximo em janelas 2$\times$2. Figura elaborada pelo autor.}
+  \label{fig:convolucao}
+\end{figure}
+
+Depois da convolução, aplica-se a função de ativação, em geral a ReLU. As camadas de subamostragem (\textit{pooling}) reduzem as dimensões espaciais dos mapas. Na subamostragem por máximo (\textit{max pooling}), ilustrada na Figura~\ref{fig:convolucao}(b), cada janela de 2$\times$2 é substituída pelo seu maior valor. Isso diminui o custo computacional das camadas seguintes e dá à rede certa invariância a pequenos deslocamentos~\cite{bochie2020aprendizado}. Já a normalização em lote (\textit{batch normalization})~\cite{ioffe2015batch} padroniza as ativações de cada camada com estatísticas calculadas sobre o lote de treinamento, o que estabiliza e acelera o treinamento.
+
+Ao empilhar vários blocos de convolução, ativação e subamostragem, a rede aprende representações cada vez mais abstratas. As primeiras camadas respondem a bordas e texturas, e as mais profundas, a padrões mais complexos, como partes de caracteres. Os principais hiperparâmetros de uma CNN são o número de blocos, o número e o tamanho dos filtros de cada camada e o tamanho das janelas de subamostragem. Redes maiores têm mais capacidade de representação, mas exigem mais dados e mais tempo de treinamento e estão mais sujeitas ao sobreajuste. Não há regra geral para escolher esses valores, que costumam ser definidos por experimentação, avaliando cada configuração na partição de validação~\cite{goodfellow2016deep,vieira2022classificador}.
+
+\subsection{Redes neurais recorrentes}
+\label{sec:rnn}
+
+As redes neurais recorrentes (\textit{Recurrent Neural Networks}, RNNs) são especializadas em dados sequenciais~\cite{goodfellow2016deep,bochie2020aprendizado}. Elas processam a sequência um elemento por vez e mantêm um estado interno, que resume o que foi visto até o momento. No passo $t$, o novo estado e a saída são dados por~\cite{goodfellow2016deep}
+\begin{equation}
+  \mathbf{h}_t = \phi\big(\mathbf{W}\,\mathbf{h}_{t-1} + \mathbf{U}\,\mathbf{x}_t + \mathbf{b}\big), \qquad \mathbf{y}_t = \mathbf{V}\,\mathbf{h}_t + \mathbf{c},
+  \label{eq:rnn}
+\end{equation}
+em que $\mathbf{x}_t$ é a entrada, $\mathbf{h}_{t-1}$ é o estado anterior, $\mathbf{U}$, $\mathbf{W}$ e $\mathbf{V}$ são matrizes de pesos e $\mathbf{b}$ e $\mathbf{c}$ são termos de polarização. Os mesmos pesos são usados em todos os passos, o que permite processar sequências de qualquer comprimento. A Figura~\ref{fig:rnn} mostra a rede em sua forma dobrada, com a conexão recorrente, e desdobrada no tempo, em que cada passo aparece como uma cópia da mesma rede que recebe o estado do passo anterior.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig_rnn.pdf}
+  \caption{Rede neural recorrente (a) na forma dobrada, com a conexão recorrente de pesos $W$, e (b) desdobrada no tempo. Figura elaborada pelo autor.}
+  \label{fig:rnn}
+\end{figure}
+
+O treinamento de uma RNN calcula os gradientes da função de custo ao longo da rede desdobrada. O gradiente que chega a um passo distante é o produto de muitos fatores, um por passo intermediário, que envolvem a matriz $\mathbf{W}$ e a derivada da função de ativação. Quando esses fatores são, em geral, menores que 1, o produto diminui exponencialmente com a distância, e os passos iniciais praticamente não recebem sinal de ajuste. Esse é o problema do desvanecimento do gradiente (\textit{vanishing gradient}). Quando os fatores são maiores que 1, o gradiente cresce exponencialmente, o que caracteriza a explosão do gradiente (\textit{exploding gradient})~\cite{bengio1994learning}. Em ambos os casos, a rede tem dificuldade para aprender dependências entre elementos distantes da sequência. A explosão costuma ser contida limitando a norma do gradiente, recurso usado no treinamento deste trabalho.
+
+A arquitetura LSTM (\textit{Long Short-Term Memory})~\cite{hochreiter1997lstm} foi proposta para contornar o desvanecimento. Ela acrescenta ao neurônio uma célula de memória $\mathbf{c}_t$, atualizada de forma aditiva e controlada por portas~\cite{goodfellow2016deep}. Na formulação mais usada~\cite{goodfellow2016deep},
+\begin{equation}
+  \begin{aligned}
+  \mathbf{f}_t &= \sigma(\mathbf{W}_f \mathbf{x}_t + \mathbf{U}_f \mathbf{h}_{t-1} + \mathbf{b}_f), &
+  \mathbf{i}_t &= \sigma(\mathbf{W}_i \mathbf{x}_t + \mathbf{U}_i \mathbf{h}_{t-1} + \mathbf{b}_i), \\
+  \mathbf{o}_t &= \sigma(\mathbf{W}_o \mathbf{x}_t + \mathbf{U}_o \mathbf{h}_{t-1} + \mathbf{b}_o), &
+  \tilde{\mathbf{c}}_t &= \tanh(\mathbf{W}_c \mathbf{x}_t + \mathbf{U}_c \mathbf{h}_{t-1} + \mathbf{b}_c), \\
+  \mathbf{c}_t &= \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot \tilde{\mathbf{c}}_t, &
+  \mathbf{h}_t &= \mathbf{o}_t \odot \tanh(\mathbf{c}_t),
+  \end{aligned}
+  \label{eq:lstm}
+\end{equation}
+em que $\sigma$ é a função sigmoide, que produz valores entre 0 e 1, e $\odot$ é o produto elemento a elemento. A porta de esquecimento $\mathbf{f}_t$ decide quanto da memória anterior é mantido, a porta de entrada $\mathbf{i}_t$ decide quanto da nova informação $\tilde{\mathbf{c}}_t$ é escrito, e a porta de saída $\mathbf{o}_t$ decide quanto da memória é exposto no estado $\mathbf{h}_t$. Como a memória é atualizada por soma, e não por sucessivas multiplicações por $\mathbf{W}$, o gradiente pode percorrer muitos passos sem desaparecer quando a porta de esquecimento se mantém próxima de 1.
+
+Em uma rede recorrente bidirecional~\cite{schuster1997bidirectional}, duas redes independentes percorrem a sequência em sentidos opostos, e suas saídas são concatenadas. Dessa forma, a representação de cada posição incorpora tanto o contexto anterior quanto o posterior. Essa arquitetura só se aplica quando a sequência inteira está disponível antes da decisão~\cite{bochie2020aprendizado}, o que é o caso do reconhecimento de uma placa já recortada. Nesse contexto, ela permite que a decisão sobre um caractere leve em conta os caracteres vizinhos.
+
+Os hiperparâmetros de uma rede recorrente incluem o número de camadas empilhadas, o número de unidades do estado oculto e a taxa de \textit{dropout}, técnica de regularização que, durante o treinamento, zera aleatoriamente uma fração das ativações entre as camadas para reduzir o sobreajuste~\cite{goodfellow2016deep}.
+
+\subsection{Arquitetura CRNN}
+\label{sec:crnn-teoria}
+
+A arquitetura CRNN (\textit{Convolutional Recurrent Neural Network})~\cite{shi2017crnn} junta CNNs e RNNs em uma única rede, treinada de ponta a ponta para reconhecer textos sem segmentação. A Figura~\ref{fig:crnn-teoria} mostra o fluxo de processamento. As camadas convolucionais extraem características da imagem e reduzem sua altura a uma unidade, de modo que cada coluna do mapa resultante descreve uma faixa vertical da imagem, indicada pelas linhas tracejadas. Essa sequência de vetores, lida da esquerda para a direita, alimenta camadas LSTM bidirecionais, e uma camada linear final com função \textit{softmax} produz, para cada coluna, a distribuição de probabilidade sobre o alfabeto acrescido de um símbolo especial, o branco. A sequência dos símbolos mais prováveis é então convertida no texto final, como se descreve a seguir.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_crnn_teoria.pdf}
+  \caption{Fluxo de processamento de uma CRNN: a imagem é dividida em faixas verticais pelas camadas convolucionais, a sequência de vetores resultante é processada por uma LSTM bidirecional, e a sequência de símbolos por coluna é convertida no texto pela regra do CTC ($\mathcal{B}$), que remove repetições e brancos (``-''). Placa sintética; figura elaborada pelo autor.}
+  \label{fig:crnn-teoria}
+\end{figure}
+
+A vantagem de unir os dois tipos de rede está na divisão de tarefas. A parte convolucional é eficiente para extrair características visuais locais, mas descreve cada faixa da imagem sem considerar as demais. A parte recorrente acrescenta o contexto da linha inteira, o que ajuda a decidir um caractere ambíguo, parcialmente borrado ou que ocupa mais de uma faixa. A CRNN dispensa a segmentação dos caracteres e aceita textos de comprimento variável. Além disso, tem relativamente poucos parâmetros e é rápida na inferência~\cite{shi2017crnn}. Essas características justificam sua escolha neste trabalho. As placas são linhas curtas de texto, muitas vezes em baixa resolução, em que segmentar os caracteres é difícil, e o sistema deve ser leve o bastante para processar vários quadros de cada veículo.
+
+\label{sec:ctc}
+Como não há segmentação, a rede produz uma sequência de $T$ distribuições de probabilidade, uma por coluna, enquanto o texto de referência tem comprimento $L \leq T$, e não se sabe a qual coluna cada caractere corresponde. A função de custo CTC (\textit{Connectionist Temporal Classification})~\cite{graves2006ctc} resolve esse problema de alinhamento e é usada para treinar a CRNN.
+
+O CTC acrescenta ao alfabeto o símbolo em branco (``$-$'') e define uma função $\mathcal{B}$ que transforma uma sequência de saída de comprimento $T$ (um alinhamento $\pi$) em um texto. Primeiro removem-se as repetições consecutivas e, depois, os brancos. Por exemplo, $\mathcal{B}(\texttt{AA-B--BB}) = \texttt{ABB}$. O branco permite representar caracteres repetidos, como os dois B desse exemplo, que sem ele seriam fundidos. A probabilidade de um texto $y$ dada a imagem $x$ é a soma das probabilidades de todos os alinhamentos compatíveis com ele,
+\begin{equation}
+  p(y \mid x) = \sum_{\pi \in \mathcal{B}^{-1}(y)} \prod_{t=1}^{T} p(\pi_t \mid x),
+  \label{eq:ctc}
+\end{equation}
+em que $p(\pi_t \mid x)$ é a probabilidade, estimada pela rede, do símbolo $\pi_t$ na posição $t$. Essa soma é calculada de forma eficiente por programação dinâmica, e o treinamento minimiza $-\ln p(y \mid x)$. Na inferência, a decodificação mais simples é a gulosa, em que se escolhe o símbolo mais provável em cada posição e se aplica $\mathcal{B}$ ao resultado, como no exemplo da Figura~\ref{fig:crnn-teoria}.
+
+\subsection{Treinamento de redes neurais}
+\label{sec:treinamento-teoria}
+
+Treinar uma rede neural significa ajustar seus parâmetros, isto é, os pesos e as polarizações, para que a saída da rede se aproxime da saída desejada em cada exemplo de treino~\cite{bochie2020aprendizado}. Essa diferença é medida por uma função de perda (\textit{loss function}), calculada para cada exemplo, e a média das perdas sobre o conjunto de treino define a função de custo $J(\theta)$, em que $\theta$ reúne todos os parâmetros da rede~\cite{bochie2020aprendizado}. A função de custo resume o desempenho da rede em um único número, que indica o quanto as saídas estão distantes das respostas desejadas, e o treinamento consiste em procurar os parâmetros que minimizam esse número~\cite{vieira2022classificador}. No caso da CRNN, a função de custo é a perda CTC, apresentada na Seção~\ref{sec:crnn-teoria}.
+
+Para minimizar a função de custo, usa-se o método do gradiente descendente. O gradiente $\nabla J(\theta)$ é o vetor das derivadas parciais da função de custo em relação a cada parâmetro e aponta a direção de maior crescimento da função. A cada passo, os parâmetros são deslocados no sentido oposto,
+\begin{equation}
+  \theta \leftarrow \theta - \eta\,\nabla J(\theta),
+  \label{eq:gradiente}
+\end{equation}
+em que $\eta$ é a taxa de aprendizado (\textit{learning rate}), que define o tamanho do passo~\cite{bochie2020aprendizado,vieira2022classificador}. Uma taxa muito pequena torna o treinamento lento, e uma taxa muito grande pode fazer o custo oscilar ou aumentar~\cite{goodfellow2016deep}. O gradiente em relação aos pesos de todas as camadas é calculado pelo algoritmo de retropropagação (\textit{backpropagation}), que tem duas fases~\cite{vieira2022classificador}. Na propagação para a frente (\textit{forward}), a entrada atravessa a rede e produz a saída, a partir da qual se calcula a perda. Na propagação para trás (\textit{backward}), as derivadas parciais são obtidas da última camada para a primeira pela regra da cadeia, reaproveitando os resultados já calculados para as camadas seguintes. Como a derivada da função de ativação aparece em cada fator desse produto, a escolha dessa função influencia o treinamento, e é desse produto de fatores que decorrem o desvanecimento e a explosão do gradiente discutidos na Seção~\ref{sec:rnn}.
+
+Na prática, o gradiente não é calculado sobre todo o conjunto de treino a cada atualização, mas estimado a partir de um lote (\textit{batch}) de exemplos, o que caracteriza o gradiente descendente estocástico e suas variantes~\cite{goodfellow2016deep}. O otimizador AdamW~\cite{loshchilov2019decoupled}, variante do método Adam (\textit{Adaptive Moment Estimation}), adapta a taxa de aprendizado de cada parâmetro com base em estimativas dos momentos do gradiente e aplica o decaimento de pesos (\textit{weight decay}) separadamente da atualização do gradiente, o que funciona como regularização.
+
+O tamanho do lote envolve um compromisso. Se o lote contém todo o conjunto de treino, há uma única atualização dos parâmetros a cada passagem pelos dados, com custo computacional elevado~\cite{goodfellow2016deep}. No outro extremo, lotes de um único exemplo produzem estimativas muito ruidosas do gradiente e normalmente não geram bons resultados~\cite{vieira2022classificador}. Por isso, usam-se lotes de tamanho intermediário. Com lotes de $B$ exemplos, um conjunto de treino de $N$ exemplos é dividido em cerca de $N/B$ lotes, e os parâmetros são atualizados uma vez por lote~\cite{vieira2022classificador}.
+
+Para estimar o desempenho em dados não vistos, os dados são divididos em três partições. O treino serve para ajustar os parâmetros. A validação serve para as decisões de projeto, como a escolha do modelo e dos hiperparâmetros e o critério de parada antecipada (\textit{early stopping}). O teste é usado uma única vez, ao final, para medir o desempenho. Usar o conjunto de teste em qualquer decisão de projeto torna a estimativa otimista e deve ser evitado~\cite{goodfellow2016deep}. Esse uso indevido caracteriza o vazamento de dados (\textit{data leakage}), pois informações do conjunto de teste passam a influenciar o modelo, e a avaliação deixa de medir sua capacidade de generalização~\cite{bochie2020aprendizado}. Quando há várias imagens do mesmo objeto, como várias capturas de um mesmo veículo, todas devem ficar na mesma partição. Caso contrário, o modelo seria avaliado em exemplos praticamente idênticos aos de treino.
+
+Ao longo do treinamento, a rede percorre o conjunto de treino várias vezes, e cada passagem completa é chamada de época. Enquanto o desempenho melhora tanto no treino quanto na validação, a rede ainda está aprendendo padrões gerais. Quando o desempenho de treino continua melhorando, mas o de validação estaciona ou piora, a rede passa a memorizar particularidades dos exemplos de treino, o que caracteriza o sobreajuste (\textit{overfitting})~\cite{bochie2020aprendizado}. O problema oposto é o subajuste (\textit{underfitting}), em que o modelo não consegue representar adequadamente os dados e apresenta erro elevado já no conjunto de treino. Nesse caso, é desejável continuar o treinamento ou aumentar a capacidade do modelo. Como os dois casos prejudicam o desempenho em exemplos inéditos, o objetivo do treinamento é encontrar o ponto intermediário que maximize esse desempenho~\cite{bochie2020aprendizado}. A parada antecipada interrompe o treinamento quando a métrica de validação deixa de melhorar por um número predefinido de épocas, chamado paciência, e mantém o modelo da melhor época. A paciência também pode ser usada para reduzir a taxa de aprendizado quando a métrica de validação estaciona, o que permite ajustes mais finos nas épocas seguintes~\cite{vieira2022classificador}.
+
+O aumento de dados (\textit{data augmentation}) aplica transformações aleatórias às imagens de treino, como as variações de brilho e de contraste e a adição de ruído descritas na Seção~\ref{sec:qualidade}, para tornar o modelo mais robusto e reduzir o sobreajuste~\cite{goodfellow2016deep}.
+
+Essa técnica é uma das formas de regularização, nome dado às estratégias que buscam aumentar a capacidade de generalização do modelo e evitar o sobreajuste~\cite{bochie2020aprendizado}. Uma forma clássica de regularização acrescenta à função de custo um termo que penaliza a magnitude dos parâmetros e impede que eles assumam valores muito altos~\cite{bochie2020aprendizado}. O decaimento de pesos do AdamW tem efeito semelhante. Outra técnica é o \textit{dropout}, apresentado na Seção~\ref{sec:rnn}, que zera aleatoriamente parte das ativações durante o treinamento e, assim, impede que a saída dependa excessivamente de conexões específicas~\cite{vieira2022classificador}.
+
+Os hiperparâmetros do treinamento incluem a taxa de aprendizado, que define o tamanho de cada passo de ajuste dos parâmetros, o tamanho do lote, o número máximo de épocas, a paciência e a intensidade da regularização. Como os da arquitetura, eles costumam ser escolhidos por experimentação na partição de validação. Vieira e Santos~\cite{vieira2022classificador} aplicam redes convolucionais à classificação de imagens médicas e obtêm como resultado que o tamanho do lote, a taxa de aprendizado e o número de blocos convolucionais são os hiperparâmetros de maior influência no desempenho.
+
+\section{Métricas de avaliação}
+\label{sec:metricas-teoria}
+
+Seja $\mathcal{D}$ o conjunto de leituras avaliadas, com texto de referência $y_i$ e leitura $\hat{y}_i$. A acurácia exata, métrica usual no reconhecimento de placas~\cite{laroca2022cross,nascimento2025toward}, é a fração de placas lidas inteiramente corretas,
+\begin{equation}
+  \text{Acc} = \frac{1}{|\mathcal{D}|}\sum_{i \in \mathcal{D}} \mathbf{1}\left[\hat{y}_i = y_i\right],
+  \label{eq:acc}
+\end{equation}
+em que $\mathbf{1}[\cdot]$ vale 1 quando a condição é verdadeira e 0 caso contrário. Em aplicações como fiscalização e controle de acesso, uma leitura com um único caractere errado identifica outro veículo, por isso a acurácia exata é a métrica principal deste trabalho.
+
+A taxa de erro de caracteres (\textit{Character Error Rate}, CER) mede erros parciais e é calculada a partir da distância de edição de Levenshtein~\cite{levenshtein1966binary}, que conta o número mínimo de substituições ($S$), remoções ($D$) e inserções ($I$) necessárias para transformar a leitura na referência,
+\begin{equation}
+  \text{CER} = \frac{\sum_i \left(S_i + D_i + I_i\right)}{\sum_i N_i},
+  \label{eq:cer}
+\end{equation}
+em que $N_i$ é o número de caracteres da referência. A acurácia por caractere é a fração das posições em que o caractere lido coincide com o de referência, e as posições ausentes na leitura contam como erro.
+
+Para comparar dois classificadores avaliados sobre as mesmas amostras, usa-se o teste de McNemar~\cite{mcnemar1947}. Cada amostra recebe um de quatro resultados (ambos acertam, só o classificador A acerta, só o B acerta, nenhum acerta), e o teste considera apenas os pares discordantes, isto é, as amostras em que exatamente um dos dois acerta. Sob a hipótese nula de que os dois têm o mesmo desempenho, os $n$ pares discordantes se dividem igualmente entre ``só A'' e ``só B'', e a contagem de ``só A'' segue uma distribuição binomial com parâmetros $n$ e $1/2$. O valor-$p$ exato é a probabilidade, sob essa distribuição, de um desequilíbrio igual ou maior que o observado. Quando $n$ é grande, usa-se também a estatística aproximada $\chi^2 = (|n_A - n_B| - 1)^2/(n_A + n_B)$, com correção de continuidade, em que $n_A$ e $n_B$ são os números de amostras ``só A'' e ``só B''.
+
+Quando os dois grupos comparados são formados por amostras diferentes e independentes, como ao comparar a acurácia de um mesmo método em dois subconjuntos disjuntos, usa-se o teste exato de Fisher~\cite{fisher1922}. Ele organiza os acertos e erros dos dois grupos em uma tabela 2$\times$2. A hipótese nula é que a probabilidade de acerto seja a mesma nos dois grupos. O valor-$p$ é a probabilidade, sob essa hipótese, de se obter uma tabela tão ou mais desequilibrada que a observada. No cálculo, consideram-se apenas as tabelas com o mesmo número de amostras em cada grupo e o mesmo total de acertos da tabela observada.
+
+\section{Trabalhos relacionados}
+\label{sec:relacionados}
+
+Laroca \textit{et al.}~\cite{laroca2018robust} propõem um sistema ALPR baseado no detector YOLO (\textit{You Only Look Once}) e introduzem a base UFPR-ALPR, com imagens completas de veículos capturadas em vias brasileiras. Em trabalho posterior, Laroca \textit{et al.}~\cite{laroca2022cross} avaliam a capacidade de generalização de diversos métodos de reconhecimento de placas entre bases de dados diferentes e mostram que o desempenho cai significativamente quando o modelo é avaliado em uma base distinta da usada no treino. Esse trabalho também introduz a base RodoSol-ALPR, capturada em praças de pedágio, que inclui placas Mercosul.
+
+A RodoSol-ALPR~\cite{laroca2022cross} tem \num{20000} imagens de 1.280$\times$720 pixels, capturadas por câmeras fixas em praças de pedágio de uma rodovia do Espírito Santo, de dia e de noite e com tempo seco e chuvoso. As imagens se dividem igualmente entre carros e motocicletas e entre placas do padrão antigo e do Mercosul, com \num{5000} imagens em cada combinação. As placas de motocicleta têm os caracteres dispostos em duas linhas, e as de carro, em uma.
+
+Liu \textit{et al.}~\cite{liu2024irregular} propõem o GP\_LPR, um modelo de reconhecimento voltado a placas irregulares, isto é, inclinadas, distorcidas pela perspectiva ou com caracteres em mais de uma linha. Como na CRNN, o reconhecimento é feito sem segmentação, mas a forma de ler os caracteres é diferente. Na implementação pública usada neste trabalho, um codificador convolucional extrai um mapa de características da imagem de entrada, de 32$\times$96 pixels. Em seguida, um módulo de percepção global, formado por camadas de autoatenção do tipo \textit{Transformer}, permite que cada região do mapa troque informações com todas as demais, o que ajuda a distinguir caracteres de formas parecidas~\cite{nascimento2025toward}. Um módulo de atenção espacial deformável, baseado em convoluções deformáveis, que adaptam a posição de amostragem dos filtros à forma e à posição dos caracteres, gera então um mapa de atenção para cada um dos sete caracteres da placa. Por fim, uma camada totalmente conectada classifica cada caractere em paralelo, a partir das características ponderadas pelo respectivo mapa. Ao contrário da CRNN, o GP\_LPR não usa o CTC e produz sempre um número fixo de caracteres. Neste trabalho, ele é usado com pesos pré-treinados na base RodoSol-ALPR, sem ajuste fino.
+
+Nascimento \textit{et al.}~\cite{nascimento2025toward} introduzem a base UFPR-SR-Plates, com 10.000 sequências de imagens de placas em baixa e alta resolução, e a usam para avaliar métodos de super-resolução aplicados ao reconhecimento de placas e estratégias de combinação das leituras de múltiplos quadros. No trabalho de Nascimento \textit{et al.}, o reconhecimento é feito pelo GP\_LPR ajustado à própria UFPR-SR-Plates, com hiperparâmetros escolhidos na validação dessa base, e não com os pesos pré-treinados na RodoSol-ALPR usados no presente trabalho. Na primeira imagem de alta resolução (\textit{high resolution}, HR) de cada sequência do teste, o modelo acerta 85,2\% das placas, mas na primeira imagem de baixa resolução (\textit{low resolution}, LR) acerta apenas 2,2\%. Aplicando super-resolução às imagens LR, a taxa sobe para até 29,9\% e, combinando as leituras de cinco imagens super-resolvidas por voto por posição, chega a 42,3\%. Diferentemente, este trabalho usa essa base com outro objetivo, que é comparar métodos de reconhecimento aplicados diretamente às imagens, sem super-resolução, e medir o desempenho de uma CRNN treinada na própria base.
+
+Este trabalho aproveita a organização do sistema em detecção e reconhecimento e a constatação de que modelos treinados em uma base perdem desempenho em outra~\cite{laroca2018robust,laroca2022cross}, a base UFPR-SR-Plates e a ideia de combinar as leituras de vários quadros~\cite{nascimento2025toward}, e usa o GP\_LPR como representante dos modelos especializados pré-treinados~\cite{liu2024irregular}. Ao contrário de Laroca \textit{et al.}~\cite{laroca2018robust}, não trata da detecção e concentra-se no reconhecimento a partir do recorte da placa. Em relação aos demais trabalhos, diferencia-se em quatro aspectos. Primeiro, enquanto Nascimento \textit{et al.}~\cite{nascimento2025toward} usam a UFPR-SR-Plates para avaliar métodos de super-resolução, com um único modelo de reconhecimento ajustado à base, este trabalho compara métodos de reconhecimento aplicados diretamente às imagens originais e mede quanto cada um perde com a baixa resolução. Segundo, os métodos comparados representam três formas distintas de obter um modelo de reconhecimento, que são o uso de motores de OCR de propósito geral sem nenhum ajuste, o reaproveitamento de um modelo especializado em placas treinado em outra base, situação semelhante à avaliação entre bases de Laroca \textit{et al.}~\cite{laroca2022cross}, e o treinamento de uma CRNN compacta na própria base. Terceiro, todos os métodos são avaliados sob a mesma metodologia, com a configuração de cada um definida na validação antes do uso do conjunto de teste, métricas por imagem e por sequência, resultados separados por resolução e por \textit{layout} (Mercosul e antigo) e teste de significância estatística entre os dois métodos de melhor desempenho. Quarto, o trabalho mede separadamente o efeito de três técnicas de pós-processamento, a votação por posição entre quadros, a validação e correção pelo formato da placa e a rejeição por confiança, além do tempo de inferência de cada método, aspecto relevante para sistemas que processam vários quadros de cada veículo.

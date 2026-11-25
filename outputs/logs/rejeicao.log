@@ -1,0 +1,41 @@
+validation: 5000/20290
+validation: 10000/20290
+validation: 15000/20290
+validation: 20000/20290
+validation: leituras idênticas às da avaliação oficial: 100.0000%
+testing: 5000/40050
+testing: 10000/40050
+testing: 15000/40050
+testing: 20000/40050
+testing: 25000/40050
+testing: 30000/40050
+testing: 35000/40050
+testing: 40000/40050
+testing: leituras idênticas às da avaliação oficial: 100.0000%
+escrito: docs/latex/figures/fig_rejeicao.pdf
+escrito: docs/latex/tabelas/tab_rejeicao.tex
+ level resolution  target_coverage  threshold  test_coverage  test_accuracy
+imagem         hr             1.00       -inf       1.000000       0.636305
+imagem         hr             0.95   0.902526       0.953258       0.659647
+imagem         hr             0.90   0.925147       0.902971       0.681009
+imagem         hr             0.80   0.946187       0.811436       0.712413
+imagem         hr             0.70   0.966862       0.706617       0.746078
+imagem         hr             0.50   0.990390       0.511561       0.804080
+imagem         lr             1.00       -inf       1.000000       0.270612
+imagem         lr             0.95   0.805599       0.947965       0.285150
+imagem         lr             0.90   0.842063       0.894082       0.301553
+imagem         lr             0.80   0.884093       0.789863       0.336094
+imagem         lr             0.70   0.909719       0.696579       0.371353
+imagem         lr             0.50   0.945162       0.496679       0.450432
+ track         hr             1.00       -inf       1.000000       0.692135
+ track         hr             0.95   0.919229       0.953558       0.715109
+ track         hr             0.90   0.935058       0.905368       0.735245
+ track         hr             0.80   0.954032       0.805993       0.774783
+ track         hr             0.70   0.965778       0.706866       0.807842
+ track         hr             0.50   0.981116       0.528589       0.854983
+ track         lr             1.00       -inf       1.000000       0.383021
+ track         lr             0.95   0.839587       0.946567       0.403587
+ track         lr             0.90   0.867074       0.881398       0.430595
+ track         lr             0.80   0.891682       0.799501       0.464085
+ track         lr             0.70   0.911573       0.693383       0.512423
+ track         lr             0.50   0.940034       0.497129       0.610246

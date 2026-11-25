@@ -1,0 +1,87 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Models e arquivos grandes
+*.h5
+*.pkl
+*.pth
+*.pt
+models/weights/
+data/raw/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+*.ipynb
+
+# pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Arquivos do sistema
+Thumbs.db
+.env
+.env.local
+
+# ---- TCC: dataset e artefatos pesados (licença UFPR-SR-Plates: não redistribuir) ----
+data/
+archive/
+weights/
+*.onnx
+*.engine
+
+# Runs do Ultralytics: versionar apenas métricas e configuração.
+# Mosaicos train_batch*/val_batch* contêm imagens do dataset.
+runs/**
+!runs/**/
+!runs/**/results.csv
+!runs/**/args.yaml
+
+# Qualquer imagem/vídeo fora de docs/figures (evita vazar imagens do dataset)
+*.jpg
+*.jpeg
+*.png
+*.bmp
+*.mp4
+!docs/latex/figures/**
+# Exemplos reais do UFPR-SR-Plates: licença proíbe redistribuição (só no PDF/zip do Overleaf)
+docs/latex/figures/fig_exemplos_dataset.*
+*.pid
+build/
+build_latex.log

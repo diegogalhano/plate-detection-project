@@ -1,0 +1,29 @@
+split=testing; layouts=both; 40050 imagens; 4005 tracks; dispositivo=cuda
+[tesseract] 2000/40050 (160s)
+[tesseract] 4000/40050 (319s)
+[tesseract] 6000/40050 (482s)
+[tesseract] 8000/40050 (642s)
+[tesseract] 10000/40050 (800s)
+[tesseract] 12000/40050 (953s)
+[tesseract] 14000/40050 (1107s)
+[tesseract] 16000/40050 (1260s)
+[tesseract] 18000/40050 (1414s)
+[tesseract] 20000/40050 (1568s)
+[tesseract] 22000/40050 (1723s)
+[tesseract] 24000/40050 (1878s)
+[tesseract] 26000/40050 (2032s)
+[tesseract] 28000/40050 (2186s)
+[tesseract] 30000/40050 (2341s)
+[tesseract] 32000/40050 (2495s)
+[tesseract] 34000/40050 (2650s)
+[tesseract] 36000/40050 (2805s)
+[tesseract] 38000/40050 (2960s)
+[tesseract] 40000/40050 (3114s)
+[tesseract] 40050/40050 (3118s)
+  tesseract imagem all: exato 1.85% CER 82.82% caract. 9.68% t=77.831 ms
+  tesseract imagem hr : exato 3.70% CER 68.38% caract. 18.70% t=77.936 ms
+  tesseract imagem lr : exato 0.00% CER 97.27% caract. 0.66% t=77.725 ms
+  tesseract track  all: exato 3.73% CER 82.17% caract. 17.14% 
+  tesseract track  hr : exato 7.47% CER 65.19% caract. 33.52% 
+  tesseract track  lr : exato 0.00% CER 99.15% caract. 0.76% 
+Resumo: ./outputs/eval/testing_summary_tesseract.csv

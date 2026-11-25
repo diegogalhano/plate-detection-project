@@ -1,0 +1,46 @@
+Dispositivo: cuda; batch: 128; épocas máximas: 60
+Treino: 39660 imagens; validação: 20290 imagens
+Pré-processadas 5000/39660 imagens
+Pré-processadas 10000/39660 imagens
+Pré-processadas 15000/39660 imagens
+Pré-processadas 20000/39660 imagens
+Pré-processadas 25000/39660 imagens
+Pré-processadas 30000/39660 imagens
+Pré-processadas 35000/39660 imagens
+Pré-processadas 39660/39660 imagens
+Pré-processadas 5000/20290 imagens
+Pré-processadas 10000/20290 imagens
+Pré-processadas 15000/20290 imagens
+Pré-processadas 20000/20290 imagens
+Pré-processadas 20290/20290 imagens
+Época 1/60: loss treino=3.1618; val CTC=2.7554; val exato HR=0.000000 (caract. 0.157502); LR=0.000000 (caract. 0.158614); fusão HR=0.000000; LR=0.000000; 13.5s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2.pt
+Época 2/60: loss treino=2.6830; val CTC=2.6585; val exato HR=0.000000 (caract. 0.180314); LR=0.000000 (caract. 0.169049); fusão HR=0.000000; LR=0.000000; 11.4s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2.pt
+Época 3/60: loss treino=2.5339; val CTC=2.4744; val exato HR=0.000000 (caract. 0.250708); LR=0.000000 (caract. 0.221700); fusão HR=0.000000; LR=0.000000; 11.4s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2.pt
+Época 4/60: loss treino=2.2466; val CTC=2.0856; val exato HR=0.000000 (caract. 0.361008); LR=0.000000 (caract. 0.310047); fusão HR=0.000000; LR=0.000000; 11.4s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2.pt
+Época 5/60: loss treino=1.6803; val CTC=1.4150; val exato HR=0.024741 (caract. 0.636063); LR=0.008674 (caract. 0.510850); fusão HR=0.034500; LR=0.015278; 11.4s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2.pt
+Época 6/60: loss treino=0.9867; val CTC=0.9094; val exato HR=0.281025 (caract. 0.834950); LR=0.093248 (caract. 0.655383); fusão HR=0.331690; LR=0.138492; 11.4s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2.pt
+Época 7/60: loss treino=0.6254; val CTC=0.7493; val exato HR=0.417250 (caract. 0.878786); LR=0.161459 (caract. 0.708921); fusão HR=0.482997; LR=0.233120; 11.4s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2.pt
+Época 8/60: loss treino=0.4643; val CTC=0.6825; val exato HR=0.483884 (caract. 0.899289); LR=0.185806 (caract. 0.727184); fusão HR=0.546082; LR=0.272548; 11.4s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2.pt
+Época 9/60: loss treino=0.3709; val CTC=0.6440; val exato HR=0.539182 (caract. 0.911751); LR=0.208379 (caract. 0.742477); fusão HR=0.604239; LR=0.295712; 11.4s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2.pt
+Época 10/60: loss treino=0.3037; val CTC=0.6229; val exato HR=0.567373 (caract. 0.918468); LR=0.229768 (caract. 0.755418); fusão HR=0.630853; LR=0.329226; 11.6s
+Melhor checkpoint salvo: weights/ufpr_sr_crnn_v2.pt
+Época 11/60: loss treino=0.2528; val CTC=0.6843; val exato HR=0.541153 (caract. 0.912131); LR=0.220798 (caract. 0.744871); fusão HR=0.612124; LR=0.316412; 11.6s
+Época 12/60: loss treino=0.2091; val CTC=0.6751; val exato HR=0.557910 (caract. 0.916144); LR=0.227501 (caract. 0.754334); fusão HR=0.627896; LR=0.325776; 11.6s
+Época 13/60: loss treino=0.1786; val CTC=0.6764; val exato HR=0.577329 (caract. 0.920144); LR=0.235978 (caract. 0.759206); fusão HR=0.645145; LR=0.345490; 11.6s
+Época 14/60: loss treino=0.1148; val CTC=0.6741; val exato HR=0.593593 (caract. 0.925833); LR=0.254707 (caract. 0.770415); fusão HR=0.657467; LR=0.355347; 11.6s
+Época 15/60: loss treino=0.0897; val CTC=0.6918; val exato HR=0.596747 (caract. 0.925509); LR=0.248004 (caract. 0.768823); fusão HR=0.663874; LR=0.359783; 11.6s
+Época 16/60: loss treino=0.0763; val CTC=0.7265; val exato HR=0.599113 (caract. 0.926002); LR=0.248201 (caract. 0.766866); fusão HR=0.661902; LR=0.359783; 12.8s
+Época 17/60: loss treino=0.0543; val CTC=0.7286; val exato HR=0.601774 (caract. 0.927241); LR=0.255298 (caract. 0.772020); fusão HR=0.664367; LR=0.365205; 11.9s
+Época 18/60: loss treino=0.0444; val CTC=0.7469; val exato HR=0.606309 (caract. 0.927719); LR=0.258650 (caract. 0.773372); fusão HR=0.665352; LR=0.368655; 11.7s
+Early stopping após 8 épocas sem melhora
+Histórico: ./outputs/ufpr_sr_crnn_v2_history.csv
+Checkpoint selecionado pela validação: ./weights/ufpr_sr_crnn_v2.pt

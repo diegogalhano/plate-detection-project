@@ -1,0 +1,31 @@
+split=validation; layouts=both; 1000 imagens; 100 tracks; dispositivo=cuda
+[crnn] checkpoint: {'charset': '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'input_height': 32, 'input_width': 128, 'epoch': 48, 'validation_ctc_loss': 0.8828745560671908, 'validation_exact_accuracy': 0.45377033021192703, 'selected_by': 'accuracy', 'seed': 42, 'layouts': ['mercosur', 'brazilian']}
+[crnn] 1000/1000 (1s)
+  crnn imagem all: exato 44.60% CER 13.83% caract. 81.97% t=1.226 ms
+  crnn imagem hr : exato 63.60% CER 6.69% caract. 89.46% t=1.257 ms
+  crnn imagem lr : exato 25.60% CER 20.97% caract. 74.49% t=1.194 ms
+  crnn track  all: exato 56.00% CER 11.29% caract. 88.71% 
+  crnn track  hr : exato 72.00% CER 6.29% caract. 93.71% 
+  crnn track  lr : exato 40.00% CER 16.29% caract. 83.71% 
+[gplpr] 1000/1000 (4s)
+  gplpr imagem all: exato 25.50% CER 42.17% caract. 57.53% t=3.637 ms
+  gplpr imagem hr : exato 50.40% CER 12.74% caract. 87.06% t=3.666 ms
+  gplpr imagem lr : exato 0.60% CER 71.60% caract. 28.00% t=3.608 ms
+  gplpr track  all: exato 32.00% CER 38.79% caract. 61.07% 
+  gplpr track  hr : exato 64.00% CER 8.29% caract. 91.57% 
+  gplpr track  lr : exato 0.00% CER 69.29% caract. 30.57% 
+[easyocr] 1000/1000 (6s)
+  easyocr imagem all: exato 4.10% CER 76.26% caract. 16.33% t=5.933 ms
+  easyocr imagem hr : exato 8.20% CER 53.80% caract. 32.34% t=7.555 ms
+  easyocr imagem lr : exato 0.00% CER 98.71% caract. 0.31% t=4.312 ms
+  easyocr track  all: exato 6.50% CER 76.71% caract. 22.64% 
+  easyocr track  hr : exato 13.00% CER 53.71% caract. 45.29% 
+  easyocr track  lr : exato 0.00% CER 99.71% caract. 0.00% 
+[tesseract] 1000/1000 (81s)
+  tesseract imagem all: exato 1.80% CER 85.36% caract. 8.76% t=80.809 ms
+  tesseract imagem hr : exato 3.60% CER 73.37% caract. 16.89% t=80.694 ms
+  tesseract imagem lr : exato 0.00% CER 97.34% caract. 0.63% t=80.923 ms
+  tesseract track  all: exato 5.50% CER 82.50% caract. 16.79% 
+  tesseract track  hr : exato 11.00% CER 65.71% caract. 33.14% 
+  tesseract track  lr : exato 0.00% CER 99.29% caract. 0.43% 
+Resumo: ./outputs/eval/validation_summary_tempo_crnn_gplpr_easyocr_tesseract.csv

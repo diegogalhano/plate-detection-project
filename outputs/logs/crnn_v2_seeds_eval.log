@@ -1,0 +1,100 @@
+split=validation; layouts=both; 20290 imagens; 2029 tracks; dispositivo=cuda
+[crnn] checkpoint: {'charset': '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'input_height': 32, 'input_width': 128, 'epoch': 40, 'validation_ctc_loss': 0.9803436909654917, 'validation_exact_accuracy': 0.4366683095120749, 'selected_by': 'accuracy', 'seed': 7, 'layouts': ['mercosur', 'brazilian']}
+[crnn] 2000/20290 (2s)
+[crnn] 4000/20290 (5s)
+[crnn] 6000/20290 (7s)
+[crnn] 8000/20290 (10s)
+[crnn] 10000/20290 (12s)
+[crnn] 12000/20290 (15s)
+[crnn] 14000/20290 (17s)
+[crnn] 16000/20290 (20s)
+[crnn] 18000/20290 (22s)
+[crnn] 20000/20290 (24s)
+[crnn] 20290/20290 (25s)
+  crnn imagem all: exato 43.66% CER 14.71% caract. 81.59% t=1.204 ms
+  crnn imagem hr : exato 60.69% CER 7.17% caract. 89.21% t=1.225 ms
+  crnn imagem lr : exato 26.62% CER 22.26% caract. 73.96% t=1.183 ms
+  crnn track  all: exato 51.80% CER 12.98% caract. 87.01% 
+  crnn track  hr : exato 66.63% CER 7.90% caract. 92.10% 
+  crnn track  lr : exato 36.96% CER 18.06% caract. 81.91% 
+Resumo: ./outputs/eval/seeds/validation_summary_seed7_crnn.csv
+split=testing; layouts=both; 40050 imagens; 4005 tracks; dispositivo=cuda
+[crnn] checkpoint: {'charset': '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'input_height': 32, 'input_width': 128, 'epoch': 40, 'validation_ctc_loss': 0.9803436909654917, 'validation_exact_accuracy': 0.4366683095120749, 'selected_by': 'accuracy', 'seed': 7, 'layouts': ['mercosur', 'brazilian']}
+[crnn] 2000/40050 (2s)
+[crnn] 4000/40050 (5s)
+[crnn] 6000/40050 (7s)
+[crnn] 8000/40050 (10s)
+[crnn] 10000/40050 (12s)
+[crnn] 12000/40050 (15s)
+[crnn] 14000/40050 (17s)
+[crnn] 16000/40050 (19s)
+[crnn] 18000/40050 (22s)
+[crnn] 20000/40050 (24s)
+[crnn] 22000/40050 (27s)
+[crnn] 24000/40050 (29s)
+[crnn] 26000/40050 (32s)
+[crnn] 28000/40050 (34s)
+[crnn] 30000/40050 (37s)
+[crnn] 32000/40050 (39s)
+[crnn] 34000/40050 (42s)
+[crnn] 36000/40050 (44s)
+[crnn] 38000/40050 (46s)
+[crnn] 40000/40050 (49s)
+[crnn] 40050/40050 (49s)
+  crnn imagem all: exato 44.10% CER 14.81% caract. 81.86% t=1.204 ms
+  crnn imagem hr : exato 61.75% CER 6.89% caract. 89.92% t=1.226 ms
+  crnn imagem lr : exato 26.46% CER 22.72% caract. 73.80% t=1.182 ms
+  crnn track  all: exato 52.92% CER 12.53% caract. 87.44% 
+  crnn track  hr : exato 68.09% CER 7.01% caract. 92.98% 
+  crnn track  lr : exato 37.75% CER 18.05% caract. 81.90% 
+Resumo: ./outputs/eval/seeds/testing_summary_seed7_crnn.csv
+split=validation; layouts=both; 20290 imagens; 2029 tracks; dispositivo=cuda
+[crnn] checkpoint: {'charset': '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'input_height': 32, 'input_width': 128, 'epoch': 57, 'validation_ctc_loss': 0.9844973830004053, 'validation_exact_accuracy': 0.41715130606209955, 'selected_by': 'accuracy', 'seed': 123, 'layouts': ['mercosur', 'brazilian']}
+[crnn] 2000/20290 (2s)
+[crnn] 4000/20290 (5s)
+[crnn] 6000/20290 (7s)
+[crnn] 8000/20290 (10s)
+[crnn] 10000/20290 (12s)
+[crnn] 12000/20290 (14s)
+[crnn] 14000/20290 (17s)
+[crnn] 16000/20290 (19s)
+[crnn] 18000/20290 (22s)
+[crnn] 20000/20290 (24s)
+[crnn] 20290/20290 (25s)
+  crnn imagem all: exato 41.72% CER 15.79% caract. 80.76% t=1.192 ms
+  crnn imagem hr : exato 59.38% CER 7.57% caract. 88.88% t=1.213 ms
+  crnn imagem lr : exato 24.07% CER 24.02% caract. 72.63% t=1.171 ms
+  crnn track  all: exato 50.15% CER 13.59% caract. 86.41% 
+  crnn track  hr : exato 66.24% CER 8.13% caract. 91.86% 
+  crnn track  lr : exato 34.06% CER 19.04% caract. 80.95% 
+Resumo: ./outputs/eval/seeds/validation_summary_seed123_crnn.csv
+split=testing; layouts=both; 40050 imagens; 4005 tracks; dispositivo=cuda
+[crnn] checkpoint: {'charset': '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'input_height': 32, 'input_width': 128, 'epoch': 57, 'validation_ctc_loss': 0.9844973830004053, 'validation_exact_accuracy': 0.41715130606209955, 'selected_by': 'accuracy', 'seed': 123, 'layouts': ['mercosur', 'brazilian']}
+[crnn] 2000/40050 (2s)
+[crnn] 4000/40050 (5s)
+[crnn] 6000/40050 (7s)
+[crnn] 8000/40050 (10s)
+[crnn] 10000/40050 (12s)
+[crnn] 12000/40050 (15s)
+[crnn] 14000/40050 (17s)
+[crnn] 16000/40050 (19s)
+[crnn] 18000/40050 (22s)
+[crnn] 20000/40050 (24s)
+[crnn] 22000/40050 (27s)
+[crnn] 24000/40050 (29s)
+[crnn] 26000/40050 (32s)
+[crnn] 28000/40050 (34s)
+[crnn] 30000/40050 (37s)
+[crnn] 32000/40050 (39s)
+[crnn] 34000/40050 (41s)
+[crnn] 36000/40050 (44s)
+[crnn] 38000/40050 (46s)
+[crnn] 40000/40050 (49s)
+[crnn] 40050/40050 (49s)
+  crnn imagem all: exato 42.47% CER 15.72% caract. 81.30% t=1.203 ms
+  crnn imagem hr : exato 60.33% CER 7.27% caract. 89.80% t=1.224 ms
+  crnn imagem lr : exato 24.60% CER 24.18% caract. 72.80% t=1.181 ms
+  crnn track  all: exato 50.86% CER 13.11% caract. 86.87% 
+  crnn track  hr : exato 66.54% CER 7.19% caract. 92.79% 
+  crnn track  lr : exato 35.18% CER 19.02% caract. 80.94% 
+Resumo: ./outputs/eval/seeds/testing_summary_seed123_crnn.csv
