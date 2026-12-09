@@ -50,7 +50,27 @@ def load_summary(split: str) -> pd.DataFrame:
     files = [f for f in glob.glob(f"outputs/eval/{split}_summary_*.csv") if "smoke" not in f and "tempo" not in f]
     frames = [pd.read_csv(f) for f in files]
     d = pd.concat(frames).drop_duplicates(["engine", "variant", "level", "layout", "resolution"], keep="last")
-    return d[d.engine.isin(ENGINE_ORDER)]
+    d = d[d.engine.isin(ENGINE_ORDER)].copy()
+    # O summary grava as métricas com 4 casas; arredondar de novo para 1 casa em % pode
+    # errar a última casa (ex.: 10.083/20.025 = 50,35% virava 50,3). Recalcula-se a partir
+    # dos CSVs por imagem, com precisão total, sempre que eles existirem.
+    from scripts.plate_metrics import breakdown, fuse_tracks  # noqa: PLC0415
+    cols = ["accuracy", "cer", "char_accuracy", "valid_format"]
+    for engine in d.engine.unique():
+        path = Path(f"outputs/eval/{split}_{engine}_images.csv")
+        if not path.exists():
+            continue
+        rows = pd.read_csv(path, dtype=str, keep_default_na=False).to_dict("records")
+        variants = {"bruto": rows, "corrigido": [{**r, "recognized": r["recognized_corrected"]} for r in rows]}
+        for variant, vrows in variants.items():
+            for level, level_rows in (("imagem", vrows), ("track", fuse_tracks(vrows))):
+                for (layout, resolution), m in breakdown(level_rows).items():
+                    sel = ((d.engine == engine) & (d.variant == variant) & (d.level == level)
+                           & (d.layout == layout) & (d.resolution == resolution))
+                    assert int(d.loc[sel, "exact"].iloc[0]) == m["exact"], (engine, variant, level, layout, resolution)
+                    for c in cols:
+                        d.loc[sel, c] = m[c]
+    return d
 
 
 def engines_in(d: pd.DataFrame) -> list[str]:
@@ -76,10 +96,12 @@ def table_dataset(out: Path) -> None:
     tot = " & ".join(f"{c[k].sum():,}".replace(",", ".") for k in order)
     rows.append("\\midrule")
     rows.append(f"Total & {tot} & {c.values.sum():,} \\\\".replace(",", "."))
+    pct = " & ".join(f"{100 * c[k].sum() / c.values.sum():.1f}\\%".replace(".", ",") for k in order)
+    rows.append(f"Proporção & {pct} & 100\\% \\\\")
     write(out / "tab_dataset.tex", f"""% Gerado por scripts/make_report.py — não editar à mão.
 \\begin{{table}}[htbp]
 \\centering
-\\caption{{Número de \\textit{{tracks}} do UFPR-SR-Plates por \\textit{{layout}} e por subconjunto da divisão oficial. Cada \\textit{{track}} contém 5 imagens de baixa resolução (LR) e 5 de alta resolução (HR).}}
+\\caption{{Número de \\textit{{tracks}} do UFPR-SR-Plates por \\textit{{layout}} e por subconjunto da divisão oficial, definida pelos autores da base, com a proporção de cada subconjunto no total. Cada \\textit{{track}} contém 5 imagens de baixa resolução (LR) e 5 de alta resolução (HR).}}
 \\label{{tab:dataset}}
 \\begin{{tabular}}{{lrrrr}}
 \\toprule
@@ -358,7 +380,7 @@ def table_time(out: Path) -> None:
     write(out / "tab_tempo.tex", f"""% Gerado por scripts/make_report.py — não editar à mão.
 \\begin{{table}}[htbp]
 \\centering
-\\caption{{Tempo de reconhecimento por imagem (leitura do arquivo, pré-processamento e inferência; \\textit{{batch}} unitário), medido em {milhar(n)} imagens da validação. Percentil 95: tempo abaixo do qual ficam 95\\% das medições. O Tesseract é executado na CPU, e os demais métodos, na GPU NVIDIA RTX 3060 de 12~GB.}}
+\\caption{{Tempo de reconhecimento por imagem, medido em {milhar(n)} imagens da validação, incluindo a leitura do arquivo, o pré-processamento e a inferência, com \\textit{{batch}} unitário. Percentil 95: tempo abaixo do qual ficam 95\\% das medições. O Tesseract é executado na CPU, e os demais métodos, na GPU NVIDIA RTX 3060 de 12~GB.}}
 \\label{{tab:tempo}}
 \\begin{{tabular}}{{lrrr}}
 \\toprule

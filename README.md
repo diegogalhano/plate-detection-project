@@ -83,6 +83,33 @@ Saída: CSV com `arquivo, leitura, layout_detectado (mercosul/antiga/invalido), 
 
 O checkpoint é selecionado pela acurácia exata média de **validação** (HR+LR).
 
+Hiperparâmetros usados no modelo do TCC (os mesmos da Tabela 3.2 do texto):
+
+| Hiperparâmetro | Valor | Origem |
+|---|---|---|
+| Entrada | 32×128 pixels, tons de cinza, proporção preservada, preenchimento branco | altura da CRNN original (Shi et al.); largura pela proporção dos recortes |
+| Blocos convolucionais | 5 (32, 64, 128, 256, 256 filtros); 3×3 nos quatro primeiros, 2×1 no último | CRNN original, reduzida |
+| Camadas recorrentes | 2 LSTM bidirecionais, 128 unidades por direção | CRNN original (256), reduzida |
+| Dropout entre as LSTM | 0,15 | manual |
+| Otimizador | AdamW | escolha usual |
+| Taxa de aprendizado inicial | 1e-3 | padrão do PyTorch |
+| Decaimento de pesos | 1e-4 | manual |
+| Tamanho do lote | 128 | manual |
+| Limite da norma do gradiente | 5 | manual |
+| Redução da taxa (ReduceLROnPlateau) | fator 0,5 após 2 épocas sem melhora; mínimo 1e-5 | manual |
+| Parada antecipada | 8 épocas sem melhora; máximo de 60 épocas | manual |
+| Aumento de dados | contraste ±15%, brilho ±8%, ruído gaussiano σ = 0,025 com probabilidade 0,35 | manual |
+| Critério de seleção | média da acurácia exata LR e HR na validação | manual |
+| Sementes | 42 (modelo principal); 7 e 123 (variabilidade) | manual |
+
+Nenhum desses valores foi obtido por busca sistemática de hiperparâmetros.
+
+**Análises complementares pedidas pela banca** (IC 95%, precisão/revocação/F1, matriz de confusão, concordância entre quadros, tempo de treino), a partir das leituras por imagem do teste (`outputs/eval/testing_*_images.csv`, não publicadas; regeneradas por `scripts/evaluate_recognizers.py`), sem retreinar os modelos:
+
+```bash
+.venv/bin/python scripts/analises_banca.py --latex   # CSVs em outputs/eval/banca_*.csv; tabelas e figuras em docs/latex/
+```
+
 **Avaliar os reconhecedores** (padrão: validação; o teste só com a configuração congelada):
 
 ```bash

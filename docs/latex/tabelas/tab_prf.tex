@@ -1,0 +1,22 @@
+% Gerado por scripts/analises_banca.py --latex — não editar à mão.
+\begin{table}[htbp]
+\centering
+\caption{Precisão (P), revocação (R) e F1-\textit{score} por caractere (\%) no conjunto de teste, por imagem, com médias \textit{macro} e \textit{micro} sobre os 36 caracteres.}
+\label{tab:prf}
+\begin{tabular}{llrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{\textit{Macro}} & \multicolumn{3}{c}{\textit{Micro}} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Método & Res. & P & R & F1 & P & R & F1 \\
+\midrule
+CRNN (proposta) & HR & 89,6 & 88,2 & 88,9 & 94,2 & 93,5 & 93,9 \\
+ & LR & 72,1 & 70,7 & 71,3 & 78,6 & 77,6 & 78,1 \\
+GP\_LPR (pré-treinado) & HR & 83,6 & 85,6 & 84,1 & 88,3 & 88,3 & 88,3 \\
+ & LR & 33,1 & 27,7 & 25,8 & 30,0 & 30,0 & 30,0 \\
+EasyOCR & HR & 61,1 & 49,1 & 52,3 & 62,7 & 51,0 & 56,3 \\
+ & LR & 22,3 & 1,7 & 2,5 & 14,0 & 1,3 & 2,4 \\
+Tesseract & HR & 60,7 & 33,5 & 40,2 & 61,7 & 34,3 & 44,1 \\
+ & LR & 26,1 & 2,9 & 4,5 & 22,4 & 2,8 & 5,0 \\
+\bottomrule
+\end{tabular}
+\end{table}
