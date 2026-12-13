@@ -320,4 +320,31 @@ Liu \textit{et al.}~\cite{liu2024irregular} propõem o GP\_LPR, um modelo de rec
 
 Nascimento \textit{et al.}~\cite{nascimento2025toward} introduzem a base UFPR-SR-Plates, com 10.000 sequências de imagens de placas em baixa e alta resolução, e a usam para avaliar métodos de super-resolução aplicados ao reconhecimento de placas e estratégias de combinação das leituras de múltiplos quadros. No trabalho de Nascimento \textit{et al.}, o reconhecimento é feito pelo GP\_LPR ajustado à própria UFPR-SR-Plates, com hiperparâmetros escolhidos na validação dessa base, e não com os pesos pré-treinados na RodoSol-ALPR usados no presente trabalho. Na primeira imagem de alta resolução (\textit{high resolution}, HR) de cada sequência do teste, o modelo acerta 85,2\% das placas, mas na primeira imagem de baixa resolução (\textit{low resolution}, LR) acerta apenas 2,2\%. Aplicando super-resolução às imagens LR, a taxa sobe para até 29,9\% e, combinando as leituras de cinco imagens super-resolvidas por voto por posição, chega a 42,3\%. Diferentemente, este trabalho usa essa base com outro objetivo, que é comparar métodos de reconhecimento aplicados diretamente às imagens, sem super-resolução, e medir o desempenho de uma CRNN treinada na própria base.
 
-Este trabalho aproveita a organização do sistema em detecção e reconhecimento e a constatação de que modelos treinados em uma base perdem desempenho em outra~\cite{laroca2018robust,laroca2022cross}, a base UFPR-SR-Plates e a ideia de combinar as leituras de vários quadros~\cite{nascimento2025toward}, e usa o GP\_LPR como representante dos modelos especializados pré-treinados~\cite{liu2024irregular}. A comparação entre esses trabalhos e o presente é feita na Seção~\ref{sec:comparacao-relacionados}, depois de apresentados o sistema proposto e os resultados.
+A Tabela~\ref{tab:comparacao-relacionados} resume os trabalhos relacionados descritos nesta seção e o presente trabalho. Este trabalho aproveita a organização do sistema em detecção e reconhecimento e a constatação de que modelos treinados em uma base perdem desempenho em outra~\cite{laroca2018robust,laroca2022cross}, a base UFPR-SR-Plates e a ideia de combinar as leituras de vários quadros~\cite{nascimento2025toward}, e usa o GP\_LPR como representante dos modelos especializados pré-treinados~\cite{liu2024irregular}. Ao contrário de Laroca \textit{et al.}~\cite{laroca2018robust,laroca2021efficient}, não trata da detecção e concentra-se no reconhecimento a partir do recorte da placa.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparação entre os trabalhos relacionados e o presente trabalho.}
+\label{tab:comparacao-relacionados}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{3.6cm}}
+\toprule
+Trabalho & Base(s) & Etapas & Métodos de reconhecimento & Foco da avaliação \\
+\midrule
+Laroca \textit{et al.}~\cite{laroca2018robust} & UFPR-ALPR (cenas completas) & Detecção e reconhecimento & Detector YOLO para os caracteres & Sistema completo em tempo real \\
+\addlinespace
+Laroca \textit{et al.}~\cite{laroca2021efficient} & Oito bases públicas, incluindo a UFPR-ALPR & Detecção, classificação de \textit{layout} e reconhecimento & Detector YOLO para os caracteres; comparação com dois sistemas comerciais & Desempenho em placas de vários países e padrões \\
+\addlinespace
+Laroca \textit{et al.}~\cite{laroca2022cross} & Várias, incluindo a RodoSol-ALPR & Reconhecimento & Diversos métodos de reconhecimento de placas & Generalização entre bases \\
+\addlinespace
+Liu \textit{et al.}~\cite{liu2024irregular} & RodoSol-ALPR e outras & Reconhecimento & GP\_LPR (atenção global e deformável) & Placas irregulares, inclinadas ou em duas linhas \\
+\addlinespace
+Nascimento \textit{et al.}~\cite{nascimento2025toward} & UFPR-SR-Plates & Super-resolução e reconhecimento & GP\_LPR ajustado à base & Efeito da super-resolução e da combinação de quadros em LR \\
+\addlinespace
+Este trabalho & UFPR-SR-Plates & Reconhecimento (a partir do recorte) & CRNN treinada na base, GP\_LPR pré-treinado, EasyOCR e Tesseract & Soluções prontas versus modelo treinado no domínio, em LR e HR, e efeito do pós-processamento \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Em relação aos demais trabalhos, este se diferencia em quatro aspectos. Primeiro, enquanto Nascimento \textit{et al.}~\cite{nascimento2025toward} usam a UFPR-SR-Plates para avaliar métodos de super-resolução, com um único modelo de reconhecimento ajustado à base, este trabalho compara métodos de reconhecimento aplicados diretamente às imagens originais e mede quanto cada um perde com a baixa resolução. Segundo, os métodos comparados representam três formas distintas de obter um modelo de reconhecimento, que são o uso de motores de OCR de propósito geral sem nenhum ajuste, o reaproveitamento de um modelo especializado em placas treinado em outra base, situação semelhante à avaliação entre bases de Laroca \textit{et al.}~\cite{laroca2022cross}, e o treinamento de uma CRNN compacta na própria base. Terceiro, todos os métodos são avaliados sob a mesma metodologia, com a configuração de cada um definida na validação antes do uso do conjunto de teste, métricas por imagem e por sequência, resultados separados por resolução e por \textit{layout} (Mercosul e antigo) e teste de significância estatística entre os dois métodos de melhor desempenho. Quarto, o trabalho mede separadamente o efeito de três técnicas de pós-processamento, a votação por posição entre quadros, a validação e correção pelo formato da placa e a rejeição por confiança, além do tempo de inferência de cada método, aspecto relevante para sistemas que processam vários quadros de cada veículo.
